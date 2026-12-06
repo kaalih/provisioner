@@ -15,7 +15,7 @@ The set of Goals a character is going for. It starts from the Suggested Goals, a
 _Avoid_: Profile, config, objective config
 
 **Suggested Goals**:
-The Goals Provisioner proposes from a character's class, faction and learned professions. A Goal the player has not touched follows the suggestion as it changes; a Goal the player has set stays as they set it.
+The Goals Provisioner proposes from a character's class, race, faction and learned professions. Race only narrows Goals that differ by race, such as priest racial spells or shaman totem quests. A Goal the player has not touched follows the suggestion as it changes; a Goal the player has set stays as they set it.
 
 **Goal status**:
 How a Goal sits in the Plan: Tracked, Snoozed until a given level, or Untracked.
@@ -33,6 +33,10 @@ _Avoid_: Entry, task, reminder, thing to do
 **Requirement kind**:
 What a Requirement asks for: an item (with a quantity), a quest to pick up, or a training at a trainer. What the player does follows from the kind; it is never written separately.
 _Avoid_: Action
+
+**Gate**:
+A condition a Requirement needs before Provisioner shows it: a minimum level, a class, a race, a faction, a profession skill, or quests done or not done. Every gate is hard; a Planned profession skips only its own skill gate.
+_Avoid_: Filter, prerequisite
 
 **Phase**:
 Where a Requirement stands: Needed, Held or Done.
