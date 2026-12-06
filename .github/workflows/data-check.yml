@@ -1,0 +1,49 @@
+name: Data check
+
+# Daily: pulls the newest ForeverDB and Forever client build, regenerates the
+# curated data, and opens (or updates) a pull request when anything changed.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests" to be on.
+
+on:
+  schedule:
+    - cron: "37 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Regenerate from the newest data
+        run: python tools/data/patch_check.py "$RUNNER_TEMP/pr-body.md"
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          branch=data-check/update
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -A
+          git commit -q -m "Update curated data from ForeverDB and the Forever client"
+          git push -f origin "$branch"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/pulls?head=${GITHUB_REPOSITORY_OWNER}:$branch&state=open" --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$existing" -F body=@"$RUNNER_TEMP/pr-body.md" > /dev/null
+            echo "Updated PR #$existing"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Data check: curated data update" \
+              -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/pr-body.md" --jq '.html_url'
+          fi
