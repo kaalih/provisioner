@@ -11,6 +11,8 @@ ns.Banner = Banner
 local SHOW_SECONDS = 12
 
 local frame, hideTimer
+-- Set when the hide timer ran out in combat; the banner hides after combat.
+local expired = false
 
 local function create()
   frame = CreateFrame("Button", "ProvisionerBannerFrame", UIParent, "BackdropTemplate")
@@ -36,6 +38,7 @@ local function create()
 end
 
 function Banner.hide()
+  expired = false
   if hideTimer then
     hideTimer:Cancel()
     hideTimer = nil
@@ -57,10 +60,20 @@ function Banner.show(banner)
   if hideTimer then
     hideTimer:Cancel()
   end
+  expired = false
   hideTimer = C_Timer.NewTimer(SHOW_SECONDS, function()
     hideTimer = nil
-    if not InCombatLockdown() and frame then
+    if InCombatLockdown() then
+      expired = true
+    elseif frame then
       frame:Hide()
     end
   end)
+end
+
+--- Hides a banner whose time ran out during combat. Called after combat.
+function Banner.hideIfExpired()
+  if expired then
+    Banner.hide()
+  end
 end

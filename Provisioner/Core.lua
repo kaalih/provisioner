@@ -4,7 +4,7 @@
 -- Plan state, and returns plain tables. The core holds no hidden state.
 --
 -- Snapshot shape (built by the game layer):
---   { class = "WARLOCK", faction = "Alliance", level = 40, zone = "Stormwind City",
+--   { class = "WARLOCK", race = "Human", faction = "Alliance", level = 40, zone = "Stormwind City",
 --     completedQuests = { [questId] = true }, questLog = { [questId] = true },
 --     items = { [itemId] = count },          -- bags
 --     bank = { [itemId] = count },           -- cached on the last bank visit
@@ -18,9 +18,11 @@
 -- Only Goals the player set are in plan.goals; every other Goal follows the
 -- Suggested Goals as the character changes.
 --
--- Goal shape: { id, name, group, suggestWhen = { class, faction, profession },
+-- race is the race file token, UnitRace's second return ("Scourge" for Undead).
+--
+-- Goal shape: { id, name, group, suggestWhen = { class, race, faction, profession },
 --   requirements }. A Goal is suggested when every suggestWhen field is met
---   (class: one or a list; profession: a learned skill line by name).
+--   (class and race: one or a list; profession: a learned skill line by name).
 --
 -- Requirement kinds and their Done rules:
 --   item     { item, itemName, quantity, doneWhen = { questTurnedIn = id } }
@@ -39,7 +41,7 @@
 -- Gates (req.gates, all optional, all hard; a Requirement whose gates are not
 -- met is left out of the tracker and the Shopping list):
 --   { minLevel = 20, class = "WARLOCK" or { "WARLOCK", "MAGE" },
---     faction = "Alliance", profession = { name = "Cooking", skill = 225 },
+--     race = "Dwarf" or { "Dwarf", "Human" }, faction = "Alliance", profession = { name = "Cooking", skill = 225 },
 --     questsDone = { id, ... }, questsNotDone = { id, ... } }
 
 local _, ns = ...
@@ -122,6 +124,9 @@ local function gatesMet(req, snapshot, plan)
     return false
   end
   if gates.class and not oneOf(snapshot.class, gates.class) then
+    return false
+  end
+  if gates.race and not oneOf(snapshot.race, gates.race) then
     return false
   end
   if gates.faction and snapshot.faction ~= gates.faction then
@@ -238,6 +243,9 @@ local function isSuggested(goal, snapshot, plan)
     return true
   end
   if when.class and not oneOf(snapshot.class, when.class) then
+    return false
+  end
+  if when.race and not oneOf(snapshot.race, when.race) then
     return false
   end
   if when.faction and snapshot.faction ~= when.faction then

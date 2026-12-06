@@ -6,6 +6,7 @@ local addonName, ns = ...
 local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer, ItemTooltip, KeepWarning =
   ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer, ns.ItemTooltip,
   ns.KeepWarning
+local MinimapButton, SettingsPanel = ns.Minimap, ns.SettingsPanel
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -80,6 +81,10 @@ local function updateMarkers()
 end
 
 local merchantOpen = false
+
+-- Windows that closed during combat keep our panels up until combat ends;
+-- these note what to clear then.
+local clearAfterCombat = {}
 
 local trainerOpen = false
 local questShown -- quest id of the open quest detail window
@@ -203,6 +208,17 @@ local function open()
   Tracker.render(trackerAnswer())
 end
 
+-- Bare /prov and a left-click on the minimap button.
+local function toggleTracker()
+  if Tracker.isShown() then
+    if not InCombatLockdown() then
+      Tracker.hide()
+    end
+  else
+    open()
+  end
+end
+
 function ns.toggleHere()
   if InCombatLockdown() then
     return
@@ -258,28 +274,35 @@ local function debouncedRefresh()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_LOADED")
-events:RegisterEvent("BAG_UPDATE_DELAYED")
-events:RegisterEvent("QUEST_ACCEPTED")
-events:RegisterEvent("QUEST_TURNED_IN")
-events:RegisterEvent("QUEST_REMOVED")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("SKILL_LINES_CHANGED")
-events:RegisterEvent("LEARNED_SPELL_IN_TAB")
-events:RegisterEvent("BANKFRAME_OPENED")
-events:RegisterEvent("BANKFRAME_CLOSED")
-events:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:RegisterEvent("PLAYER_REGEN_ENABLED")
-events:RegisterEvent("TRAINER_SHOW")
-events:RegisterEvent("TRAINER_UPDATE")
-events:RegisterEvent("TRAINER_CLOSED")
-events:RegisterEvent("QUEST_DETAIL")
-events:RegisterEvent("QUEST_FINISHED")
-events:RegisterEvent("MERCHANT_SHOW")
-events:RegisterEvent("MERCHANT_UPDATE")
-events:RegisterEvent("MERCHANT_CLOSED")
+-- Registered one by one in pcall: a modern client throws on an event name it
+-- doesn't know, and Forever may lack or rename some of these.
+for _, event in ipairs({
+  "ADDON_LOADED",
+  "BAG_UPDATE_DELAYED",
+  "QUEST_ACCEPTED",
+  "QUEST_TURNED_IN",
+  "QUEST_REMOVED",
+  "PLAYER_LEVEL_UP",
+  "SKILL_LINES_CHANGED",
+  "LEARNED_SPELL_IN_TAB",
+  "LEARNED_SPELL_IN_SKILL_LINE",
+  "BANKFRAME_OPENED",
+  "BANKFRAME_CLOSED",
+  "PLAYERBANKSLOTS_CHANGED",
+  "ZONE_CHANGED_NEW_AREA",
+  "PLAYER_ENTERING_WORLD",
+  "PLAYER_REGEN_ENABLED",
+  "TRAINER_SHOW",
+  "TRAINER_UPDATE",
+  "TRAINER_CLOSED",
+  "QUEST_DETAIL",
+  "QUEST_FINISHED",
+  "MERCHANT_SHOW",
+  "MERCHANT_UPDATE",
+  "MERCHANT_CLOSED",
+}) do
+  pcall(events.RegisterEvent, events, event)
+end
 
 events:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" then
@@ -287,9 +310,34 @@ events:SetScript("OnEvent", function(_, event, arg1)
       settings()
       charDB()
       ItemTooltip.settings()
-      ItemTooltip.setup(function()
-        local db = charDB()
-        return Core.tooltipIndex(data, Snapshot.build(watched, db.bank), db.plan)
+      -- Each piece is set up on its own, so one client API Forever lacks
+      -- can't take the others down with it.
+      local function setup(what, fn)
+        local ok, err = pcall(fn)
+        if not ok then
+          print("|cffff4040Provisioner:|r " .. what .. " could not be set up: " .. tostring(err))
+        end
+      end
+      setup("item tooltips", function()
+        ItemTooltip.setup(function()
+          local db = charDB()
+          return Core.tooltipIndex(data, Snapshot.build(watched, db.bank), db.plan)
+        end)
+      end)
+      setup("the minimap button", function()
+        MinimapButton.setup(settings(), {
+          toggleTracker = toggleTracker,
+          openPlanEditor = openPlanEditor,
+        })
+      end)
+      setup("the settings panel", function()
+        SettingsPanel.setup({
+          settings = settings,
+          tooltipSettings = ItemTooltip.settings,
+          refresh = refresh,
+          openTracker = open,
+          openPlanEditor = openPlanEditor,
+        })
       end)
       local problems = ns.DataCheck.check(data)
       if #problems > 0 then
@@ -309,7 +357,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
     debouncedRefresh()
   elseif event == "TRAINER_CLOSED" then
     trainerOpen = false
-    if not InCombatLockdown() then
+    if InCombatLockdown() then
+      clearAfterCombat.trainer = true
+    else
       Trainer.clear()
     end
   elseif event == "QUEST_DETAIL" then
@@ -317,7 +367,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
     refresh()
   elseif event == "QUEST_FINISHED" then
     questShown = nil
-    if not InCombatLockdown() then
+    if InCombatLockdown() then
+      clearAfterCombat.quest = true
+    else
       Trainer.clearQuestLine()
     end
   elseif event == "MERCHANT_SHOW" then
@@ -327,7 +379,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
     debouncedRefresh()
   elseif event == "MERCHANT_CLOSED" then
     merchantOpen = false
-    if not InCombatLockdown() then
+    if InCombatLockdown() then
+      clearAfterCombat.merchant = true
+    else
       Vendor.clear()
       KeepWarning.clear()
     end
@@ -344,6 +398,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
       refreshBankCache()
     end
     debouncedRefresh()
+  elseif event == "PLAYER_LEVEL_UP" then
+    Snapshot.noteLevel(arg1)
+    refresh()
   elseif event == "QUEST_TURNED_IN" then
     Snapshot.noteTurnedIn(arg1)
     refresh()
@@ -354,6 +411,18 @@ events:SetScript("OnEvent", function(_, event, arg1)
     maybeBanner()
     refresh()
   elseif event == "PLAYER_REGEN_ENABLED" then
+    if clearAfterCombat.merchant and not merchantOpen then
+      Vendor.clear()
+      KeepWarning.clear()
+    end
+    if clearAfterCombat.trainer and not trainerOpen then
+      Trainer.clear()
+    end
+    if clearAfterCombat.quest and not questShown then
+      Trainer.clearQuestLine()
+    end
+    clearAfterCombat = {}
+    Banner.hideIfExpired()
     maybeBanner()
     if ns.openAfterCombat then
       ns.openAfterCombat = nil
@@ -378,6 +447,18 @@ SlashCmdList.PROVISIONER = function(msg)
     db.mapMarkers = not db.mapMarkers
     print("|cffffd100Provisioner:|r map markers " .. (db.mapMarkers and "on" or "off") .. ".")
     refresh()
+    return
+  end
+  if msg and msg:lower():match("^%s*settings%s*$") then
+    SettingsPanel.open()
+    return
+  end
+  if msg and msg:lower():match("^%s*minimap%s*$") then
+    if not MinimapButton.setHidden(not MinimapButton.isHidden()) then
+      print("|cffffd100Provisioner:|r try again after combat.")
+      return
+    end
+    print("|cffffd100Provisioner:|r minimap button " .. (MinimapButton.isHidden() and "hidden" or "shown") .. ".")
     return
   end
   local tooltipArg = msg and msg:lower():match("^%s*tooltips?%s*(%a*)%s*$")
@@ -412,11 +493,5 @@ SlashCmdList.PROVISIONER = function(msg)
     refresh()
     return
   end
-  if Tracker.isShown() then
-    if not InCombatLockdown() then
-      Tracker.hide()
-    end
-  else
-    open()
-  end
+  toggleTracker()
 end

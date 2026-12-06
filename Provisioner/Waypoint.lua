@@ -10,17 +10,24 @@ ns.Waypoint = Waypoint
 local AZEROTH_MAP_ID = 947
 local mapIdsByName
 
--- Walks the map tree once and remembers every zone's map id by name.
+-- Walks the map tree once and remembers every zone's map id by name. An
+-- empty walk (map data not ready, or the call failed) is tried again later.
 local function mapIdFor(zone)
   if not mapIdsByName then
-    mapIdsByName = {}
+    local found, any = {}, false
     if C_Map and C_Map.GetMapChildrenInfo then
-      for _, info in ipairs(C_Map.GetMapChildrenInfo(AZEROTH_MAP_ID, nil, true) or {}) do
-        if info.name and not mapIdsByName[info.name] then
-          mapIdsByName[info.name] = info.mapID
+      local ok, children = pcall(C_Map.GetMapChildrenInfo, AZEROTH_MAP_ID, nil, true)
+      for _, info in ipairs(ok and type(children) == "table" and children or {}) do
+        if info.name and not found[info.name] then
+          found[info.name] = info.mapID
+          any = true
         end
       end
     end
+    if not any then
+      return nil
+    end
+    mapIdsByName = found
   end
   return mapIdsByName[zone]
 end
@@ -40,6 +47,10 @@ function Waypoint.set(source, title)
   if TomTom and TomTom.AddWaypoint then
     TomTom:AddWaypoint(mapId, x, y, { title = title, from = "Provisioner" })
     return true
+  end
+  if not (C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates) then
+    print("|cffffd100Provisioner:|r this client has no map pins; install TomTom for waypoints.")
+    return false
   end
   if C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(mapId) then
     print("|cffffd100Provisioner:|r can't pin " .. source.zone .. " on the map.")

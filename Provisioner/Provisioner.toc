@@ -2,7 +2,7 @@
 ## Title: Provisioner
 ## Notes: Tells you what to buy, pick up or train where you stand, because something later in your leveling needs it.
 ## Author: kaalih
-## Version: 0.1.0
+## Version: @project-version@
 ## SavedVariables: ProvisionerDB
 ## SavedVariablesPerCharacter: ProvisionerCharDB
 ## OptionalDeps: TomTom
@@ -14,6 +14,9 @@ CoreTooltip.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
+Data\RidingWeapons.lua
+Data\Professions.lua
+Data\Class.lua
 Data\Dungeons.lua
 Snapshot.lua
 Waypoint.lua
@@ -25,4 +28,6 @@ Vendor.lua
 KeepWarning.lua
 Trainer.lua
 ItemTooltip.lua
+Minimap.lua
+Settings.lua
 Provisioner.lua
