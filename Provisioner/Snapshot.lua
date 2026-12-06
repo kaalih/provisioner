@@ -1,5 +1,5 @@
--- Game layer: builds the character snapshot the core reads. Only the item and
--- quest ids the curated data mentions are queried.
+-- Game layer: builds the character snapshot the core reads. Only the item,
+-- quest and spell ids the curated data mentions are queried.
 
 local _, ns = ...
 
@@ -16,7 +16,46 @@ function Snapshot.noteTurnedIn(questId)
   end
 end
 
-function Snapshot.build(watched)
+-- Skill lines (professions, weapon skills, riding) by name. Headers are
+-- skipped. Needs an in-game check that Forever's client still has
+-- GetNumSkillLines/GetSkillLineInfo.
+local function skillLines()
+  local skills = {}
+  if not GetNumSkillLines then
+    return skills
+  end
+  for i = 1, GetNumSkillLines() do
+    local name, isHeader, _, rank, _, _, maxRank = GetSkillLineInfo(i)
+    if name and not isHeader then
+      skills[name] = { rank = rank or 0, max = maxRank or 0 }
+    end
+  end
+  return skills
+end
+
+local function spellKnown(spellId)
+  if IsPlayerSpell then
+    return IsPlayerSpell(spellId)
+  end
+  return IsSpellKnown(spellId)
+end
+
+--- Bank counts of the watched items, read while the bank is open: the count
+--- with the bank minus the count in bags. Stored per character by the caller.
+function Snapshot.bankCounts(watched)
+  local bank = {}
+  for itemId in pairs(watched.items) do
+    local total = C_Item.GetItemCount(itemId, true) or 0
+    local bags = C_Item.GetItemCount(itemId, false) or 0
+    if total > bags then
+      bank[itemId] = total - bags
+    end
+  end
+  return bank
+end
+
+--- bankCache is the per-character cached bank counts from the last bank visit.
+function Snapshot.build(watched, bankCache)
   local _, class = UnitClass("player")
   local snapshot = {
     class = class,
@@ -26,6 +65,9 @@ function Snapshot.build(watched)
     completedQuests = {},
     questLog = {},
     items = {},
+    bank = bankCache or {},
+    skills = skillLines(),
+    spells = {},
   }
   for questId in pairs(watched.quests) do
     if turnedIn[questId] or C_QuestLog.IsQuestFlaggedCompleted(questId) then
@@ -37,8 +79,13 @@ function Snapshot.build(watched)
     end
   end
   for itemId in pairs(watched.items) do
-    -- Bags only; the bank cache comes in a later ticket.
+    -- Bags only; the bank comes from the cache.
     snapshot.items[itemId] = C_Item.GetItemCount(itemId, false) or 0
+  end
+  for spellId in pairs(watched.spells) do
+    if spellKnown(spellId) then
+      snapshot.spells[spellId] = true
+    end
   end
   return snapshot
 end

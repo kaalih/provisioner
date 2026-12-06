@@ -6,10 +6,29 @@
 -- Snapshot shape (built by the game layer):
 --   { class = "WARLOCK", faction = "Alliance", level = 40, zone = "Stormwind City",
 --     completedQuests = { [questId] = true }, questLog = { [questId] = true },
---     items = { [itemId] = count } }
+--     items = { [itemId] = count },          -- bags
+--     bank = { [itemId] = count },           -- cached on the last bank visit
+--     skills = { [skillName] = { rank = 150, max = 225 } }, -- professions, weapon skills, riding
+--     spells = { [spellId] = true } }        -- known spells and trainings
 --
 -- Plan state shape (per-character SavedVariables):
 --   { markedDone = { [requirementId] = true } }
+--
+-- Requirement kinds and their Done rules:
+--   item     { item, itemName, quantity, doneWhen = { questTurnedIn = id } }
+--            Done when doneWhen holds, else Held when the held count covers it.
+--   quest    { quest, questName }: Done once the quest is accepted or completed.
+--   training { trainingName, doneWhen = { spellKnown = id } or
+--              { skill = name, max = n } (skill line known, with a maximum of
+--              at least n when given) }: Done once known.
+--   Quest pickups and trainings are never Held. A Requirement marked done by
+--   the player is Done.
+--
+-- Gates (req.gates, all optional, all hard; a Requirement whose gates are not
+-- met is left out of the tracker and the Shopping list):
+--   { minLevel = 20, class = "WARLOCK" or { "WARLOCK", "MAGE" },
+--     faction = "Alliance", profession = { name = "Cooking", skill = 225 },
+--     questsDone = { id, ... }, questsNotDone = { id, ... } }
 
 local _, ns = ...
 ns = ns or {}
@@ -19,19 +38,98 @@ local Core = {}
 local NEEDED, HELD, DONE = "Needed", "Held", "Done"
 Core.NEEDED, Core.HELD, Core.DONE = NEEDED, HELD, DONE
 
-local function isDone(req, snapshot, plan)
-  if plan and plan.markedDone and plan.markedDone[req.id] then
-    return true
+local function questCompleted(snapshot, questId)
+  return (snapshot.completedQuests or {})[questId] == true
+end
+
+local function questAccepted(snapshot, questId)
+  return (snapshot.questLog or {})[questId] == true
+end
+
+local function skillLine(snapshot, name)
+  return (snapshot.skills or {})[name]
+end
+
+local function trainingKnown(snapshot, when)
+  if when.spellKnown then
+    return (snapshot.spells or {})[when.spellKnown] == true
   end
-  local when = req.doneWhen
-  if when and when.questTurnedIn then
-    return (snapshot.completedQuests or {})[when.questTurnedIn] == true
+  if when.skill then
+    local line = skillLine(snapshot, when.skill)
+    return line ~= nil and (when.max == nil or (line.max or 0) >= when.max)
   end
   return false
 end
 
+local function isDone(req, snapshot, plan)
+  if plan and plan.markedDone and plan.markedDone[req.id] then
+    return true
+  end
+  if req.kind == "quest" then
+    return questAccepted(snapshot, req.quest) or questCompleted(snapshot, req.quest)
+  end
+  local when = req.doneWhen
+  if not when then
+    return false
+  end
+  if req.kind == "training" then
+    return trainingKnown(snapshot, when)
+  end
+  if when.questTurnedIn then
+    return questCompleted(snapshot, when.questTurnedIn)
+  end
+  return false
+end
+
+local function oneOf(value, allowed)
+  if type(allowed) ~= "table" then
+    return value == allowed
+  end
+  for _, v in ipairs(allowed) do
+    if v == value then
+      return true
+    end
+  end
+  return false
+end
+
+--- Whether every gate of a Requirement is met. All gates are hard.
+local function gatesMet(req, snapshot)
+  local gates = req.gates
+  if not gates then
+    return true
+  end
+  if gates.minLevel and (snapshot.level or 0) < gates.minLevel then
+    return false
+  end
+  if gates.class and not oneOf(snapshot.class, gates.class) then
+    return false
+  end
+  if gates.faction and snapshot.faction ~= gates.faction then
+    return false
+  end
+  if gates.profession then
+    local line = skillLine(snapshot, gates.profession.name)
+    if not line or (line.rank or 0) < (gates.profession.skill or 0) then
+      return false
+    end
+  end
+  for _, questId in ipairs(gates.questsDone or {}) do
+    if not questCompleted(snapshot, questId) then
+      return false
+    end
+  end
+  for _, questId in ipairs(gates.questsNotDone or {}) do
+    if questCompleted(snapshot, questId) then
+      return false
+    end
+  end
+  return true
+end
+
+--- Held count: bags plus the bank as cached on the last bank visit.
 local function heldCount(snapshot, itemId)
-  return (snapshot.items or {})[itemId] or 0
+  return ((snapshot.items or {})[itemId] or 0) + ((snapshot.bank or {})[itemId] or 0)
 end
 
 local function hasVendorSource(req)
@@ -49,6 +147,21 @@ local function actionFor(req)
       return "Buy"
     end
     return "Get"
+  elseif req.kind == "quest" then
+    return "Pick up"
+  elseif req.kind == "training" then
+    return "Train"
+  end
+  return nil
+end
+
+local function nameFor(req)
+  if req.kind == "item" then
+    return req.itemName
+  elseif req.kind == "quest" then
+    return req.questName
+  elseif req.kind == "training" then
+    return req.trainingName
   end
   return nil
 end
@@ -61,7 +174,9 @@ end
 
 -- Evaluates every Requirement of every Tracked Goal, filling held items in a
 -- stable order (Goal order, then Requirement order) so the Needed/Held split
--- is deterministic when the held count is short.
+-- is deterministic when the held count is short. A Requirement whose gates are
+-- not met gets gated = true and takes no held items; a Goal is still only
+-- reached when all its Requirements, gated ones included, are Done.
 local function evaluate(data, snapshot, plan)
   local remaining = {}
   local goals = {}
@@ -75,8 +190,10 @@ local function evaluate(data, snapshot, plan)
         goalName = goal.name,
         kind = req.kind,
         action = actionFor(req),
+        name = nameFor(req),
         item = req.item,
         itemName = req.itemName,
+        quest = req.quest,
         quantity = req.quantity,
         purpose = req.purpose,
         sources = req.sources or {},
@@ -85,7 +202,10 @@ local function evaluate(data, snapshot, plan)
         row.phase = DONE
       else
         reached = false
-        if req.kind == "item" then
+        row.gated = not gatesMet(req, snapshot)
+        if row.gated then
+          row.phase = NEEDED
+        elseif req.kind == "item" then
           if remaining[req.item] == nil then
             remaining[req.item] = heldCount(snapshot, req.item)
           end
@@ -110,18 +230,21 @@ function Core.goals(data, snapshot, plan)
 end
 
 --- What the tracker shows: Goals not yet reached, each with its Requirements
---- that are not Done (Needed or Held), in Plan order.
+--- that are not Done (Needed or Held) and whose gates are met, in Plan order.
+--- A Goal with nothing to show is left out.
 function Core.tracker(data, snapshot, plan)
   local result = {}
   for _, goal in ipairs(evaluate(data, snapshot, plan)) do
     if not goal.reached then
       local rows = {}
       for _, row in ipairs(goal.requirements) do
-        if row.phase ~= DONE then
+        if row.phase ~= DONE and not row.gated then
           rows[#rows + 1] = row
         end
       end
-      result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows }
+      if #rows > 0 then
+        result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows }
+      end
     end
   end
   return result
@@ -144,7 +267,7 @@ function Core.shoppingList(data, snapshot, plan)
   local list = {}
   for _, goal in ipairs(trackedGoals(data)) do
     for _, req in ipairs(goal.requirements or {}) do
-      if req.kind == "item" and not isDone(req, snapshot, plan) then
+      if req.kind == "item" and not isDone(req, snapshot, plan) and gatesMet(req, snapshot) then
         local entry = list[req.item]
         if not entry then
           entry = { item = req.item, itemName = req.itemName, total = 0, held = heldCount(snapshot, req.item) }
@@ -160,21 +283,50 @@ function Core.shoppingList(data, snapshot, plan)
   return list
 end
 
---- The item and quest ids the game layer must put in the snapshot.
---- Returns { items = { [itemId] = true }, quests = { [questId] = true } }.
+--- Marks a Requirement done by hand. Returns the new Plan state; the one
+--- passed in is not changed.
+function Core.markDone(plan, requirementId)
+  local new = {}
+  for k, v in pairs(plan or {}) do
+    new[k] = v
+  end
+  new.markedDone = {}
+  for id, v in pairs((plan or {}).markedDone or {}) do
+    new.markedDone[id] = v
+  end
+  new.markedDone[requirementId] = true
+  return new
+end
+
+--- The item, quest and spell ids the game layer must put in the snapshot.
+--- Returns { items = { [itemId] = true }, quests = { [questId] = true },
+--- spells = { [spellId] = true } }.
 function Core.watched(data)
-  local items, quests = {}, {}
+  local items, quests, spells = {}, {}, {}
   for _, goal in ipairs(data.goals or {}) do
     for _, req in ipairs(goal.requirements or {}) do
       if req.kind == "item" then
         items[req.item] = true
+      elseif req.kind == "quest" then
+        quests[req.quest] = true
       end
-      if req.doneWhen and req.doneWhen.questTurnedIn then
-        quests[req.doneWhen.questTurnedIn] = true
+      local when = req.doneWhen or {}
+      if when.questTurnedIn then
+        quests[when.questTurnedIn] = true
+      end
+      if when.spellKnown then
+        spells[when.spellKnown] = true
+      end
+      local gates = req.gates or {}
+      for _, questId in ipairs(gates.questsDone or {}) do
+        quests[questId] = true
+      end
+      for _, questId in ipairs(gates.questsNotDone or {}) do
+        quests[questId] = true
       end
     end
   end
-  return { items = items, quests = quests }
+  return { items = items, quests = quests, spells = spells }
 end
 
 ns.Core = Core

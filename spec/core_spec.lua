@@ -3,6 +3,7 @@ local Core = helper.load("Provisioner/Core.lua").Core
 
 local CHEESE, EGG = 1001, 1002
 local QUEST_A, QUEST_B = 501, 502
+local SPELL = 7001
 
 local function itemReq(id, item, quantity, quest)
   return {
@@ -15,6 +16,33 @@ local function itemReq(id, item, quantity, quest)
     doneWhen = { questTurnedIn = quest },
     sources = { { type = "vendor", zone = "Stormwind City", npc = "Cheese Seller" } },
   }
+end
+
+local function questReq(id, quest)
+  return {
+    id = id,
+    kind = "quest",
+    quest = quest,
+    questName = "Quest " .. quest,
+    purpose = "for " .. id,
+    sources = { { type = "questgiver", zone = "Stormwind City" } },
+  }
+end
+
+local function trainingReq(id, doneWhen)
+  return {
+    id = id,
+    kind = "training",
+    trainingName = "Training " .. id,
+    purpose = "for " .. id,
+    doneWhen = doneWhen,
+    sources = { { type = "trainer", zone = "Stormwind City" } },
+  }
+end
+
+local function gated(req, gates)
+  req.gates = gates
+  return req
 end
 
 local function fixture()
@@ -184,8 +212,178 @@ end)
 describe("watched ids", function()
   it("lists the items and Done quests the snapshot must cover", function()
     assert.are.same(
-      { items = { [CHEESE] = true, [EGG] = true }, quests = { [QUEST_A] = true, [QUEST_B] = true } },
+      { items = { [CHEESE] = true, [EGG] = true }, quests = { [QUEST_A] = true, [QUEST_B] = true }, spells = {} },
       Core.watched(fixture())
     )
+  end)
+
+  it("also lists quest pickups, gate quests and spells to check", function()
+    local data = onlyGoal("g", {
+      questReq("pick", QUEST_A),
+      trainingReq("spell", { spellKnown = SPELL }),
+      gated(itemReq("gated", CHEESE, 1, QUEST_B), { questsDone = { 601 }, questsNotDone = { 602 } }),
+    })
+    assert.are.same({
+      items = { [CHEESE] = true },
+      quests = { [QUEST_A] = true, [QUEST_B] = true, [601] = true, [602] = true },
+      spells = { [SPELL] = true },
+    }, Core.watched(data))
+  end)
+end)
+
+describe("quest pickup Requirement", function()
+  local data = onlyGoal("g", { questReq("pick", QUEST_A) })
+
+  it("is Needed while the quest is neither accepted nor completed", function()
+    assert.are.same({ pick = "Needed" }, phases(data, snapshot()))
+  end)
+
+  it("is Done once the quest is accepted", function()
+    assert.are.same({ pick = "Done" }, phases(data, snapshot({ questLog = { [QUEST_A] = true } })))
+  end)
+
+  it("is Done once the quest is completed", function()
+    assert.are.same({ pick = "Done" }, phases(data, snapshot({ completedQuests = { [QUEST_A] = true } })))
+  end)
+
+  it("is never Held, whatever is in the bags", function()
+    assert.are.same({ pick = "Needed" }, phases(data, snapshot({ items = { [QUEST_A] = 99 } })))
+  end)
+
+  it("shows as Pick up with the quest name", function()
+    local row = Core.tracker(data, snapshot(), {})[1].requirements[1]
+    assert.are.same({ "Pick up", "Quest " .. QUEST_A, "Needed" }, { row.action, row.name, row.phase })
+  end)
+end)
+
+describe("training Requirement", function()
+  it("is Needed until the spell is known, then Done", function()
+    local data = onlyGoal("g", { trainingReq("t", { spellKnown = SPELL }) })
+    assert.are.same({ t = "Needed" }, phases(data, snapshot()))
+    assert.are.same({ t = "Done" }, phases(data, snapshot({ spells = { [SPELL] = true } })))
+  end)
+
+  it("is Done once the skill is known, for a weapon skill", function()
+    local data = onlyGoal("g", { trainingReq("swords", { skill = "Swords" }) })
+    assert.are.same({ swords = "Needed" }, phases(data, snapshot()))
+    assert.are.same({ swords = "Done" }, phases(data, snapshot({ skills = { Swords = { rank = 1, max = 200 } } })))
+  end)
+
+  it("is Done once the rank is trained, judged by the skill's maximum", function()
+    local data = onlyGoal("g", { trainingReq("expert", { skill = "Cooking", max = 225 }) })
+    assert.are.same({ expert = "Needed" }, phases(data, snapshot({ skills = { Cooking = { rank = 150, max = 150 } } })))
+    assert.are.same({ expert = "Done" }, phases(data, snapshot({ skills = { Cooking = { rank = 150, max = 225 } } })))
+  end)
+
+  it("is never Held", function()
+    local data = onlyGoal("g", { trainingReq("t", { spellKnown = SPELL }) })
+    assert.are.same({ t = "Needed" }, phases(data, snapshot({ items = { [SPELL] = 1 } })))
+  end)
+
+  it("shows as Train with the training name", function()
+    local data = onlyGoal("g", { trainingReq("t", { spellKnown = SPELL }) })
+    local row = Core.tracker(data, snapshot(), {})[1].requirements[1]
+    assert.are.same({ "Train", "Training t", "Needed" }, { row.action, row.name, row.phase })
+  end)
+end)
+
+describe("gates", function()
+  local function visible(gates, fields)
+    local data = onlyGoal("g", { gated(questReq("pick", QUEST_A), gates) })
+    local tracker = Core.tracker(data, snapshot(fields), {})
+    return #tracker == 1 and #tracker[1].requirements == 1
+  end
+
+  it("level: hidden below the level, shown at it", function()
+    assert.is_false(visible({ minLevel = 41 }, { level = 40 }))
+    assert.is_true(visible({ minLevel = 40 }, { level = 40 }))
+  end)
+
+  it("class: hidden for other classes, one class or a list", function()
+    assert.is_false(visible({ class = "WARLOCK" }, { class = "WARRIOR" }))
+    assert.is_true(visible({ class = "WARRIOR" }, { class = "WARRIOR" }))
+    assert.is_true(visible({ class = { "MAGE", "WARRIOR" } }, { class = "WARRIOR" }))
+    assert.is_false(visible({ class = { "MAGE", "PRIEST" } }, { class = "WARRIOR" }))
+  end)
+
+  it("faction: hidden for the other faction", function()
+    assert.is_false(visible({ faction = "Horde" }, { faction = "Alliance" }))
+    assert.is_true(visible({ faction = "Alliance" }, { faction = "Alliance" }))
+  end)
+
+  it("profession and skill: hidden without the profession or below the skill", function()
+    local gate = { profession = { name = "Cooking", skill = 225 } }
+    assert.is_false(visible(gate, {}))
+    assert.is_false(visible(gate, { skills = { Cooking = { rank = 224, max = 300 } } }))
+    assert.is_true(visible(gate, { skills = { Cooking = { rank = 225, max = 300 } } }))
+  end)
+
+  it("quests done: hidden until every listed quest is completed", function()
+    local gate = { questsDone = { 601, 602 } }
+    assert.is_false(visible(gate, { completedQuests = { [601] = true } }))
+    assert.is_true(visible(gate, { completedQuests = { [601] = true, [602] = true } }))
+  end)
+
+  it("quests not done: hidden once any listed quest is completed", function()
+    local gate = { questsNotDone = { 601, 602 } }
+    assert.is_true(visible(gate, {}))
+    assert.is_false(visible(gate, { completedQuests = { [602] = true } }))
+  end)
+
+  it("are all hard: one unmet gate hides the Requirement", function()
+    assert.is_false(visible({ minLevel = 10, faction = "Horde" }, { level = 40, faction = "Alliance" }))
+  end)
+
+  it("a gated item counts toward neither the Shopping list nor the held split", function()
+    local data = onlyGoal("g", {
+      gated(itemReq("early", CHEESE, 10, QUEST_A), { minLevel = 50 }),
+      itemReq("later", CHEESE, 10, QUEST_B),
+    })
+    local snap = snapshot({ items = { [CHEESE] = 10 } })
+    assert.are.equal(10, Core.shoppingList(data, snap, {})[CHEESE].total)
+    assert.are.same({ "later", "Held" }, {
+      Core.tracker(data, snap, {})[1].requirements[1].requirementId,
+      Core.tracker(data, snap, {})[1].requirements[1].phase,
+    })
+  end)
+
+  it("leaves out a Goal whose remaining Requirements are all gated, without reaching it", function()
+    local data = onlyGoal("g", { gated(questReq("pick", QUEST_A), { minLevel = 60 }) })
+    assert.are.equal(0, #Core.tracker(data, snapshot(), {}))
+    assert.is_false(Core.isGoalReached(data, snapshot(), {}, "g"))
+  end)
+end)
+
+describe("mark done", function()
+  it("makes any kind of Requirement Done", function()
+    local data = onlyGoal("g", { questReq("pick", QUEST_A), trainingReq("t", { spellKnown = SPELL }) })
+    local plan = Core.markDone(Core.markDone({}, "pick"), "t")
+    assert.are.same({ pick = "Done", t = "Done" }, phases(data, snapshot(), plan))
+  end)
+
+  it("returns the new Plan state and leaves the old one as it was", function()
+    local old = { markedDone = { a = true }, other = "kept" }
+    local new = Core.markDone(old, "b")
+    assert.are.same({ markedDone = { a = true, b = true }, other = "kept" }, new)
+    assert.are.same({ a = true }, old.markedDone)
+  end)
+end)
+
+describe("bank counts", function()
+  local data = onlyGoal("g", { itemReq("cheese", CHEESE, 20, QUEST_A) })
+
+  it("add the cached bank count to the bags for the held count", function()
+    local snap = snapshot({ items = { [CHEESE] = 12 }, bank = { [CHEESE] = 8 } })
+    assert.are.same({ cheese = "Held" }, phases(data, snap))
+    assert.are.equal(20, Core.tracker(data, snap, {})[1].requirements[1].have)
+  end)
+
+  it("count toward the Shopping list's held number", function()
+    local list = Core.shoppingList(data, snapshot({ items = { [CHEESE] = 2 }, bank = { [CHEESE] = 5 } }), {})
+    assert.are.same({ 7, 13 }, { list[CHEESE].held, list[CHEESE].missing })
+  end)
+
+  it("work with only the bank holding the item", function()
+    assert.are.same({ cheese = "Held" }, phases(data, snapshot({ bank = { [CHEESE] = 20 } })))
   end)
 end)
