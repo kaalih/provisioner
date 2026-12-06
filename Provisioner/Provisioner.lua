@@ -161,6 +161,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
     if arg1 == addonName then
       ProvisionerDB = ProvisionerDB or {}
       charDB()
+      local problems = ns.DataCheck.check(data)
+      if #problems > 0 then
+        print("|cffff4040Provisioner:|r curated data has " .. #problems .. " problem(s); first: " .. problems[1])
+      end
     end
   elseif event == "BANKFRAME_OPENED" then
     bankOpen = true
@@ -197,6 +201,17 @@ end)
 SLASH_PROVISIONER1 = "/prov"
 SLASH_PROVISIONER2 = "/provisioner"
 SlashCmdList.PROVISIONER = function(msg)
+  if msg and msg:lower():match("^%s*skills%s*$") then
+    -- In-game check that skill lines are read on this client.
+    local skills = Snapshot.build(watched, charDB().bank).skills
+    local parts = {}
+    for name, line in pairs(skills) do
+      parts[#parts + 1] = name .. " " .. line.rank .. "/" .. line.max
+    end
+    table.sort(parts)
+    print("|cffffd100Provisioner skills:|r " .. (#parts > 0 and table.concat(parts, ", ") or "none found"))
+    return
+  end
   if msg and msg:lower():match("^%s*plan%s*$") then
     if PlanEditor.isShown() then
       if not InCombatLockdown() then

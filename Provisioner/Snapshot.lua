@@ -17,14 +17,32 @@ function Snapshot.noteTurnedIn(questId)
 end
 
 -- Skill lines (professions, weapon skills, riding) by name. Headers are
--- skipped. Uses GetSkillLineInfo (Classic API) and, if the client has them,
--- GetProfessions/GetProfessionInfo (retail API) as well; which one Forever's
--- client has still needs an in-game check.
+-- skipped. Forever 1.60.1 added C_SkillInfo.GetNumSkillLines and
+-- C_SkillInfo.GetSkillLineInfo (warcraft.wiki.gg, Patch 1.60.1/API changes);
+-- their return shape isn't documented yet, so both a table and Classic-style
+-- multiple returns are read. The Classic globals and GetProfessions are
+-- fallbacks. Needs an in-game check.
+local function readSkillLine(first, ...)
+  if type(first) == "table" then
+    local t = first
+    return t.skillName or t.name, t.isHeader, t.skillRank or t.rank or t.skillLevel, t.skillMaxRank or t.maxRank or t.maxSkillLevel
+  end
+  local _, isHeader, _, rank, _, _, maxRank = first, ...
+  return first, isHeader, rank, maxRank
+end
+
 local function skillLines()
   local skills = {}
-  if GetNumSkillLines and GetSkillLineInfo then
-    for i = 1, GetNumSkillLines() do
-      local name, isHeader, _, rank, _, _, maxRank = GetSkillLineInfo(i)
+  local api = C_SkillInfo
+  local count, info
+  if api and api.GetNumSkillLines and api.GetSkillLineInfo then
+    count, info = api.GetNumSkillLines, api.GetSkillLineInfo
+  elseif GetNumSkillLines and GetSkillLineInfo then
+    count, info = GetNumSkillLines, GetSkillLineInfo
+  end
+  if count then
+    for i = 1, count() or 0 do
+      local name, isHeader, rank, maxRank = readSkillLine(info(i))
       if name and not isHeader then
         skills[name] = { rank = rank or 0, max = maxRank or 0 }
       end

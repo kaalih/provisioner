@@ -1,11 +1,11 @@
 local helper = require("spec.helper")
 
 describe("curated Cooking data", function()
-  local ns = helper.load("Provisioner/Core.lua", "Provisioner/Data/Cooking.lua")
+  local ns = helper.load("Provisioner/Core.lua", "Provisioner/Data/Data.lua", "Provisioner/Data/Cooking.lua")
   local Core, data = ns.Core, ns.Data
 
   local function character(fields)
-    local s = { class = "MAGE", faction = "Horde", level = 10, completedQuests = {}, questLog = {}, items = {} }
+    local s = { class = "MAGE", faction = "Alliance", level = 10, completedQuests = {}, questLog = {}, items = {} }
     for k, v in pairs(fields) do
       s[k] = v
     end
@@ -38,8 +38,35 @@ describe("curated Cooking data", function()
     )
   end)
 
+  it("names no Stormwind vendor to a Horde cook", function()
+    local row = Core.tracker(data, cook({ faction = "Horde" }), {})[1].requirements[1]
+    assert.are.same({}, row.sources)
+    assert.are.equal("Get", row.action)
+  end)
+
   it("is Held at 20 cheese and gone once Clamlette Surprise is turned in", function()
     assert.are.equal("Held", Core.tracker(data, cook({ items = { [8932] = 20 } }), {})[1].requirements[1].phase)
     assert.are.equal(0, #Core.tracker(data, cook({ completedQuests = { [6610] = true } }), {}))
+  end)
+end)
+
+describe("the real curated data", function()
+  local files = { "Provisioner/Core.lua", "Provisioner/DataCheck.lua", "Provisioner/Data/Data.lua" }
+  -- Every data file the TOC loads, so a new data set is checked without
+  -- touching this spec.
+  for line in io.lines("Provisioner/Provisioner.toc") do
+    local path = line:match("^(Data\\.+%.lua)%s*$")
+    if path and path ~= "Data\\Data.lua" then
+      files[#files + 1] = "Provisioner/" .. path:gsub("\\", "/")
+    end
+  end
+  local ns = helper.load(unpack(files))
+
+  it("loads at least one data set", function()
+    assert.is_true(#ns.Data.sets > 0)
+  end)
+
+  it("passes the data check, with a client version stamp on every set", function()
+    assert.are.same({}, ns.DataCheck.check(ns.Data))
   end)
 end)
