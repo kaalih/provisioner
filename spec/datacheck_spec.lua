@@ -76,6 +76,26 @@ describe("data check", function()
     assert.are.same({}, problems(req))
   end)
 
+  it("passes a race gate of one race or a list, and fails a malformed one", function()
+    local req = itemReq()
+    req.gates = { race = "Dwarf" }
+    assert.are.same({}, problems(req))
+    req.gates = { race = { "Dwarf", "Human" } }
+    assert.are.same({}, problems(req))
+    for _, bad in ipairs({ "", {}, { "Dwarf", 3 }, 7 }) do
+      req.gates = { race = bad }
+      assert.is_true(mentions(problems(req), "race gate must be"))
+    end
+  end)
+
+  it("passes suggestWhen.race of one race or a list, and fails a malformed one", function()
+    local s = set()
+    s.goals[1].suggestWhen.race = { "Orc", "Troll" }
+    assert.are.same({}, DataCheck.check(data(s)))
+    s.goals[1].suggestWhen.race = {}
+    assert.is_true(mentions(DataCheck.check(data(s)), "suggestWhen.race must be"))
+  end)
+
   it("fails a missing version stamp", function()
     assert.is_true(mentions(problems(nil, { clientVersion = "" }), "no clientVersion stamp"))
   end)
