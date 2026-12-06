@@ -1,0 +1,79 @@
+name: Release
+
+# Push a tag such as v0.1.0 to build Provisioner-0.1.0.zip and attach it to a
+# GitHub Release. A tag with a hyphen (v0.2.0-beta1) makes a prerelease.
+# Run it by hand (Actions > Release > Run workflow) to build the zip as a
+# workflow artifact without releasing anything.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - uses: leafo/gh-actions-luarocks@v6
+      - run: luarocks install busted
+      - run: busted
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Work out the version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="0.0.0-dev+${GITHUB_SHA::7}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the zip
+        id: zip
+        run: echo "path=$(scripts/package.sh '${{ steps.version.outputs.version }}' dist)" >> "$GITHUB_OUTPUT"
+
+      - name: List the zip
+        run: unzip -l '${{ steps.zip.outputs.path }}'
+
+      - name: Upload the zip as a workflow artifact
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Provisioner-${{ steps.version.outputs.version }}
+          path: ${{ steps.zip.outputs.path }}
+
+      - name: Release notes from CHANGELOG.md
+        if: github.ref_type == 'tag'
+        run: |
+          awk -v v="${{ steps.version.outputs.version }}" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "No CHANGELOG.md section for ${{ steps.version.outputs.version }}." > release-notes.md
+          fi
+          cat release-notes.md
+
+      - name: Create the GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Provisioner ${{ steps.version.outputs.version }}
+          body_path: release-notes.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: ${{ steps.zip.outputs.path }}
+          fail_on_unmatched_files: true
