@@ -2,7 +2,7 @@
 ## Title: Provisioner
 ## Notes: Tells you what to buy, pick up or train where you stand, because something later in your leveling needs it.
 ## Author: kaalih
-## Version: 0.1.0
+## Version: @project-version@
 ## SavedVariables: ProvisionerDB
 ## SavedVariablesPerCharacter: ProvisionerCharDB
 ## OptionalDeps: TomTom
