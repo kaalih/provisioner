@@ -4,31 +4,47 @@ A WoW Forever addon that tells a character what to buy, pick up, learn or keep w
 
 ## Language
 
+### Planning
+
+**Goal**:
+Something the player aims to do later, such as reach Cooking 300, run Deadmines or get the Felsteed. Every Requirement belongs to exactly one Goal.
+_Avoid_: Objective, category, chain
+
+**Plan**:
+The set of Goals a character is going for. It starts from defaults based on class, faction and learned professions, and the player can change it.
+_Avoid_: Profile, config, objective config
+
 ### Requirements
 
 **Requirement**:
-One thing the character must get, pick up, learn or train in order to fulfil something later, such as "20 cheese for the Cooking 300 quest".
+One thing the character must get, pick up or train for a Goal, such as "20 cheese for the Cooking 300 quest".
 _Avoid_: Entry, task, reminder, thing to do
 
+**Requirement kind**:
+What a Requirement asks for: an item (with a quantity), a quest to pick up, or a training at a trainer. What the player does follows from the kind; it is never written separately.
+_Avoid_: Action
+
 **Phase**:
-Where a Requirement stands in its lifecycle: Needed, Held or Done.
+Where a Requirement stands: Needed, Held or Done.
 
 **Needed**:
-The Phase in which the character does not yet have what the Requirement asks for, so Provisioner points to where to get it.
+The character does not yet have what the Requirement asks for, so Provisioner says where to get it.
 
 **Held**:
-The Phase in which the character has enough of the item but its purpose is not yet fulfilled, so Provisioner stops asking them to get it and protects it from being sold.
-_Avoid_: Keep (as an action or category)
+The character has enough of the item but the Goal it serves is not yet reached, so Provisioner stops asking them to get more.
 
 **Done**:
-The Phase in which the Requirement's purpose is fulfilled, so the items are released and nothing more is shown.
+The Requirement's purpose is fulfilled (quest turned in, recipe learned, rank trained), so nothing more is shown.
 
 **Source**:
 One place where a Requirement can be met: a zone, optionally narrowed to an NPC. A Requirement can have many Sources.
 _Avoid_: Where, location
 
+**Shopping list**:
+For one item, the sum of the quantities of all its Needed Requirements across every Goal in the Plan. Requirements for the same item add up; they never share.
+
 ### Protection
 
 **Keep warning**:
-A warning shown when a Held item is about to be sold. It warns and never blocks the sale.
+A warning shown when an item a Held Requirement counts on is about to be sold. It warns and never blocks the sale.
 _Avoid_: Sell block, keep guard
