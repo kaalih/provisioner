@@ -38,6 +38,9 @@ GitHub Release notes.
 
 - A weapon skill the character knows counts as trained even when the client
   names it "Swords" or "Axes" and the data says "One-Handed Swords".
+- Map pins for dungeon quest givers in Stormwind City, Eastern Plaguelands
+  and Redridge Mountains, and for Tinkerwiz in The Barrens, now sit where
+  the NPC stands on Forever's map (they used Classic map coordinates).
 - `/prov skills` and the snapshot keep only professions, the weapon skills
   the Weapon skills Goal trains, and Riding; talent lines, armor
   proficiencies and languages are dropped (#47).

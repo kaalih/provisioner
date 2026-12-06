@@ -193,7 +193,7 @@ primary("Engineering", 5, {
   { APPRENTICE, "Darkshore", A, "Jenna Lemkenilli", 11037, 38.1, 41.0 },
   { APPRENTICE, "Stormwind City", A, "Sprite Jumpsprocket", 11026, 62.0, 30.7 },
   { APPRENTICE, "Zephras Isle", N, "Strange Hermit", 251684, 54.0, 38.9 },
-  { APPRENTICE, "The Barrens", N, "Tinkerwiz", 3494, 62.6, 32.6 },
+  { APPRENTICE, "The Barrens", N, "Tinkerwiz", 3494, 62.7, 36.3 },
   { JOURNEYMAN, "Duskwood", A, "Finbus Geargrind", 1676, 77.5, 48.6 },
   { JOURNEYMAN, "Stormwind City", A, "Lilliam Sparkspindle", 5518, 62.0, 30.6 },
   { JOURNEYMAN, "Ironforge", A, "Trixie Quikswitch", 11029, 68.2, 44.2 },
