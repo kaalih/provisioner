@@ -163,6 +163,36 @@ local function sourcesFor(req, snapshot)
   return result
 end
 
+local NPC_SOURCE = { vendor = true, trainer = true, questgiver = true }
+
+-- An NPC Source the player can walk to: vendor, trainer or quest giver.
+-- Drops never count for Here, the banner or waypoints.
+local function isNpcSource(source)
+  return NPC_SOURCE[source.type] == true and source.zone ~= nil
+end
+
+-- A located Source: an NPC Source with coordinates, so it can get a
+-- waypoint or a map marker.
+local function isLocated(source)
+  return isNpcSource(source) and source.x ~= nil and source.y ~= nil
+end
+Core.isLocated = isLocated
+
+-- The Source a row's waypoint button points at: the first located Source,
+-- preferring one in the character's zone.
+local function waypointFor(sources, zone)
+  local first
+  for _, source in ipairs(sources) do
+    if isLocated(source) then
+      if source.zone == zone then
+        return source
+      end
+      first = first or source
+    end
+  end
+  return first
+end
+
 local function hasVendorSource(sources)
   for _, source in ipairs(sources) do
     if source.type == "vendor" then
@@ -291,6 +321,7 @@ local function evaluate(data, snapshot, plan)
         quantity = req.quantity,
         purpose = req.purpose,
         sources = sources,
+        waypoint = waypointFor(sources, snapshot.zone),
       }
       if isDone(req, snapshot, plan) then
         row.phase = DONE
@@ -344,6 +375,54 @@ function Core.tracker(data, snapshot, plan)
     end
   end
   return result
+end
+
+local function hasSourceIn(row, zone)
+  for _, source in ipairs(row.sources) do
+    if isNpcSource(source) and source.zone == zone then
+      return true
+    end
+  end
+  return false
+end
+
+--- Here: the Needed Requirements in Tracked Goals, gates met, that have a
+--- vendor, trainer or quest giver Source in the zone (drops never count).
+--- Tracker-shaped: Goals in Plan order, each with its Here rows; Goals with
+--- none are left out. zone defaults to the snapshot's zone.
+function Core.here(data, snapshot, plan, zone)
+  zone = zone or snapshot.zone
+  local result = {}
+  for _, goal in ipairs(evaluate(data, snapshot, plan)) do
+    local rows = {}
+    for _, row in ipairs(goal.requirements) do
+      if row.phase == NEEDED and not row.gated and hasSourceIn(row, zone) then
+        rows[#rows + 1] = row
+      end
+    end
+    if #rows > 0 then
+      result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows }
+    end
+  end
+  return result
+end
+
+--- The zone banner: { zone, count } when Here is not empty and the banner
+--- hasn't been shown for this zone this session, else nil. shown is the
+--- game layer's in-memory set of zones already bannered this session.
+function Core.banner(data, snapshot, plan, zone, shown)
+  zone = zone or snapshot.zone
+  if not zone or (shown or {})[zone] then
+    return nil
+  end
+  local count = 0
+  for _, goal in ipairs(Core.here(data, snapshot, plan, zone)) do
+    count = count + #goal.requirements
+  end
+  if count == 0 then
+    return nil
+  end
+  return { zone = zone, count = count }
 end
 
 --- Whether a Goal is reached: all its Requirements are Done.

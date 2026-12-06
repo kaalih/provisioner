@@ -65,6 +65,7 @@ local function header(index)
 end
 
 local DONE_BUTTON_WIDTH = 40
+local GO_BUTTON_WIDTH = 30
 
 -- A row is a frame with the text and a "Done" button that marks the
 -- Requirement done by hand, for things Provisioner can't see.
@@ -76,7 +77,21 @@ local function row(index)
     line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.text:SetJustifyH("LEFT")
     line.text:SetPoint("TOPLEFT")
-    line.text:SetWidth(WIDTH - 2 * PADDING - 12 - DONE_BUTTON_WIDTH - 4)
+    line.text:SetWidth(WIDTH - 2 * PADDING - 12 - DONE_BUTTON_WIDTH - GO_BUTTON_WIDTH - 8)
+    line.go = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
+    line.go:SetSize(GO_BUTTON_WIDTH, 18)
+    line.go:SetPoint("TOPRIGHT", -DONE_BUTTON_WIDTH - 4, 0)
+    line.go:SetText("Go")
+    line.go:SetScript("OnClick", function(self)
+      ns.Waypoint.set(self.source, self.title)
+    end)
+    line.go:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText("Waypoint")
+      GameTooltip:AddLine((self.source.npc or self.source.zone) .. ", " .. self.source.zone, 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    line.go:SetScript("OnLeave", GameTooltip_Hide)
     line.done = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
     line.done:SetSize(DONE_BUTTON_WIDTH, 18)
     line.done:SetPoint("TOPRIGHT")
@@ -112,6 +127,13 @@ local function create()
   frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
   frame.empty:SetPoint("TOPLEFT", PADDING, -TOP_OFFSET)
   frame.empty:SetText("Nothing to do: every tracked Goal is reached.")
+  frame.here = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+  frame.here:SetSize(80, 18)
+  frame.here:SetPoint("TOPLEFT", 8, -4)
+  frame.here:SetFrameLevel(frame:GetFrameLevel() + 5)
+  frame.here:SetScript("OnClick", function()
+    ns.toggleHere()
+  end)
   frame:Hide()
   tinsert(UISpecialFrames, "ProvisionerTrackerFrame")
 end
@@ -126,11 +148,22 @@ function Tracker.hide()
   end
 end
 
---- Draws the tracker. goals is Core.tracker's answer; collapsed maps goal ids
---- to true for collapsed groups. Callers check combat lockdown first.
-function Tracker.render(goals, collapsed)
+--- Draws the tracker. goals is Core.tracker's answer (or Core.here's when
+--- the Here filter is on); collapsed maps goal ids to true for collapsed
+--- groups; view is { here = bool, zone = name }. Callers check combat
+--- lockdown first.
+function Tracker.render(goals, collapsed, view)
   if not frame then
     create()
+  end
+  view = view or {}
+  frame.here:SetText(view.here and "Here: on" or "Here: off")
+  if view.here then
+    frame.title:SetText("Provisioner: " .. (view.zone or "?"))
+    frame.empty:SetText("Nothing to do here.")
+  else
+    frame.title:SetText("Provisioner")
+    frame.empty:SetText("Nothing to do: every tracked Goal is reached.")
   end
   for _, button in ipairs(headers) do
     button:Hide()
@@ -156,6 +189,13 @@ function Tracker.render(goals, collapsed)
         local line = row(rowIndex)
         line.text:SetText(rowText(requirement))
         line.done.requirementId = requirement.requirementId
+        if requirement.waypoint then
+          line.go.source = requirement.waypoint
+          line.go.title = (requirement.name or "") .. " (" .. requirement.goalName .. ")"
+          line.go:Show()
+        else
+          line.go:Hide()
+        end
         line:ClearAllPoints()
         line:SetPoint("TOPLEFT", PADDING + 12, y)
         line:Show()

@@ -5,12 +5,15 @@
 ## Version: 0.1.0
 ## SavedVariables: ProvisionerDB
 ## SavedVariablesPerCharacter: ProvisionerCharDB
+## OptionalDeps: TomTom
 
 Core.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
 Snapshot.lua
+Waypoint.lua
+Banner.lua
 Tracker.lua
 PlanEditor.lua
 Provisioner.lua
