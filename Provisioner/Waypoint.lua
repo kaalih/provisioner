@@ -25,6 +25,8 @@ local function mapIdFor(zone)
   return mapIdsByName[zone]
 end
 
+Waypoint.mapIdFor = mapIdFor
+
 --- Sets a waypoint at source ({ zone, x, y, npc }). Returns true when one
 --- was set.
 function Waypoint.set(source, title)
