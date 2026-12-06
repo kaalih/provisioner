@@ -1,6 +1,6 @@
 -- Game layer: the Blizzard Settings panel entry (Options > AddOns >
 -- Provisioner). It holds the account-wide display settings: item tooltips
--- and where they appear, map markers and the minimap button, plus buttons that
+-- and where they appear, map markers, the minimap button and the Here widget, plus buttons that
 -- open the tracker and the Plan editor. Every change is saved at once and
 -- followed by a refresh. Nothing changes in combat: a click then is undone.
 
@@ -106,9 +106,15 @@ local function create()
     function(v) ns.Minimap.setHidden(not v) end)
   minimap:SetPoint("TOPLEFT", markers, "BOTTOMLEFT", 0, -18)
 
+  local widget = checkbox("widget", "Here widget",
+    "An on-screen list of what to do in this zone, with a pin per row for a waypoint.",
+    function() return db().hereWidget end,
+    function(v) db().hereWidget = v end)
+  widget:SetPoint("TOPLEFT", minimap, "BOTTOMLEFT", 0, -18)
+
   local hint = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  hint:SetPoint("TOPLEFT", minimap, "BOTTOMLEFT", 4, -22)
-  hint:SetText("/prov opens the tracker, /prov plan the Plan editor, /prov settings this page.")
+  hint:SetPoint("TOPLEFT", widget, "BOTTOMLEFT", 4, -22)
+  hint:SetText("/prov opens the tracker, /prov plan the Plan editor, /prov widget the Here widget, /prov settings this page.")
 
   -- Slash commands can change settings while the panel is closed.
   panel:SetScript("OnShow", Panel.sync)
