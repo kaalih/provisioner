@@ -3,8 +3,8 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor =
-  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor
+local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer =
+  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -80,6 +80,19 @@ end
 
 local merchantOpen = false
 
+local trainerOpen = false
+local questShown -- quest id of the open quest detail window
+
+local function trainerAnswer()
+  local db = charDB()
+  return Core.trainerLines(data, Snapshot.build(watched, db.bank), db.plan, Trainer.read())
+end
+
+local function questAnswer()
+  local db = charDB()
+  return Core.questLine(data, Snapshot.build(watched, db.bank), db.plan, questShown)
+end
+
 local function vendorAnswer()
   local db = charDB()
   return Core.vendorMatches(data, Snapshot.build(watched, db.bank), db.plan, Vendor.read())
@@ -103,6 +116,12 @@ local function refresh()
   end
   if merchantOpen then
     Vendor.render(vendorAnswer())
+  end
+  if trainerOpen then
+    Trainer.render(trainerAnswer())
+  end
+  if questShown then
+    Trainer.renderQuestLine(questAnswer())
   end
 end
 
@@ -248,6 +267,11 @@ events:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
+events:RegisterEvent("TRAINER_SHOW")
+events:RegisterEvent("TRAINER_UPDATE")
+events:RegisterEvent("TRAINER_CLOSED")
+events:RegisterEvent("QUEST_DETAIL")
+events:RegisterEvent("QUEST_FINISHED")
 events:RegisterEvent("MERCHANT_SHOW")
 events:RegisterEvent("MERCHANT_UPDATE")
 events:RegisterEvent("MERCHANT_CLOSED")
@@ -266,6 +290,26 @@ events:SetScript("OnEvent", function(_, event, arg1)
     bankOpen = true
     refreshBankCache()
     refresh()
+  elseif event == "TRAINER_SHOW" then
+    trainerOpen = true
+    -- The trainer UI may load on demand in response to this event; draw on
+    -- the next frame so the panel can anchor to it.
+    C_Timer.After(0, refresh)
+  elseif event == "TRAINER_UPDATE" then
+    debouncedRefresh()
+  elseif event == "TRAINER_CLOSED" then
+    trainerOpen = false
+    if not InCombatLockdown() then
+      Trainer.clear()
+    end
+  elseif event == "QUEST_DETAIL" then
+    questShown = GetQuestID and GetQuestID() or nil
+    refresh()
+  elseif event == "QUEST_FINISHED" then
+    questShown = nil
+    if not InCombatLockdown() then
+      Trainer.clearQuestLine()
+    end
   elseif event == "MERCHANT_SHOW" then
     merchantOpen = true
     refresh()

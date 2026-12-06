@@ -21,16 +21,21 @@ ns = ns or {}
 
 local Core = ns.Core
 
--- Whether a Source names this vendor: its NPC id when both sides have one,
--- otherwise its NPC name in the same zone.
-local function sourceIsVendor(source, vendor)
-  if source.type ~= "vendor" or source.zone ~= vendor.zone then
+-- Whether a Source of the given type names this NPC ({ zone, npcId,
+-- npcName }): its NPC id when both sides have one, otherwise its NPC name in
+-- the same zone. Shared with the trainer lines (CoreTrainer.lua).
+function Core.sourceNamesNpc(source, sourceType, npc)
+  if source.type ~= sourceType or source.zone ~= npc.zone then
     return false
   end
-  if source.npcId and vendor.npcId then
-    return source.npcId == vendor.npcId
+  if source.npcId and npc.npcId then
+    return source.npcId == npc.npcId
   end
-  return source.npc ~= nil and source.npc == vendor.npcName
+  return source.npc ~= nil and source.npc == npc.npcName
+end
+
+local function sourceIsVendor(source, vendor)
+  return Core.sourceNamesNpc(source, "vendor", vendor)
 end
 
 -- Item counts per buy call: whole purchases, at most maxPerCall items each
