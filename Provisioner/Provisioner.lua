@@ -3,7 +3,7 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker, PlanEditor, Banner = ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner
+local Core, Snapshot, Tracker, PlanEditor, Banner, Vendor = ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.Vendor
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -61,11 +61,18 @@ local function planAnswer()
   return Core.plan(data, snapshot, db.plan), Core.GROUPS, Core.professions(data, snapshot, db.plan)
 end
 
+local merchantOpen = false
+
+local function vendorAnswer()
+  local db = charDB()
+  return Core.vendorMatches(data, Snapshot.build(watched, db.bank), db.plan, Vendor.read())
+end
+
 -- Redraws whichever windows are open. Goals the player never set follow the
 -- suggestion, so learning or dropping a profession and levelling up (waking a
 -- Snoozed Goal) update the Plan through this refresh with no editor open.
 local function refresh()
-  if not Tracker.isShown() and not PlanEditor.isShown() then
+  if not Tracker.isShown() and not PlanEditor.isShown() and not merchantOpen then
     return
   end
   if InCombatLockdown() then
@@ -79,6 +86,33 @@ local function refresh()
   if PlanEditor.isShown() then
     PlanEditor.render(planAnswer())
   end
+  if merchantOpen then
+    Vendor.render(vendorAnswer())
+  end
+end
+
+--- Buys the missing amount of one item at the open vendor. Called only from
+--- a Buy button click; the vendor is read again so stock and counts are fresh.
+function ns.vendorBuy(itemId)
+  if InCombatLockdown() or not merchantOpen then
+    return
+  end
+  for _, match in ipairs(vendorAnswer()) do
+    if match.item == itemId then
+      Vendor.buy(match)
+      return
+    end
+  end
+end
+
+-- Paging and switching to the buyback tab redraw the merchant's item
+-- buttons; redraw our highlights after them. A post-hook only.
+if MerchantFrame_Update then
+  hooksecurefunc("MerchantFrame_Update", function()
+    if merchantOpen and not InCombatLockdown() then
+      Vendor.redrawHighlights()
+    end
+  end)
 end
 
 local function openPlanEditor()
@@ -199,6 +233,9 @@ events:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
+events:RegisterEvent("MERCHANT_SHOW")
+events:RegisterEvent("MERCHANT_UPDATE")
+events:RegisterEvent("MERCHANT_CLOSED")
 
 events:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" then
@@ -214,6 +251,16 @@ events:SetScript("OnEvent", function(_, event, arg1)
     bankOpen = true
     refreshBankCache()
     refresh()
+  elseif event == "MERCHANT_SHOW" then
+    merchantOpen = true
+    refresh()
+  elseif event == "MERCHANT_UPDATE" then
+    debouncedRefresh()
+  elseif event == "MERCHANT_CLOSED" then
+    merchantOpen = false
+    if not InCombatLockdown() then
+      Vendor.clear()
+    end
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = false
   elseif event == "PLAYERBANKSLOTS_CHANGED" then
