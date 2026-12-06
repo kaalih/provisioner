@@ -26,3 +26,5 @@ jobs:
       - run: python -m unittest discover -s tools/data/tests
       - name: Generated data matches its Goal definitions
         run: python tools/data/generate.py --check
+      - name: Hand-written coordinates match ForeverDB
+        run: python tools/data/coords.py --check

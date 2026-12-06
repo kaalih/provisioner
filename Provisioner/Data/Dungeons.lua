@@ -4,7 +4,9 @@
 -- DRAFT, NOT CHECKED IN FOREVER. Quest ids, names, givers and prerequisites
 -- come from the WoW Forever quest guides on warcrafttavern.com/forever
 -- (Dec 2026). Giver coordinates marked "coords: Classic" come from the
--- Classic-era Questie database and must be checked in Forever; ids of quests
+-- Classic-era Questie database and must be checked in Forever; those marked
+-- "coords: ForeverDB" were Classic ones that sat elsewhere on Forever's
+-- redrawn maps (tools/data/coords.py checks them all); ids of quests
 -- that exist in Classic were cross-checked against that database too.
 -- Generated, then hand-checked; see PR for the Forever verification list.
 --
@@ -291,7 +293,7 @@ goals[#goals + 1] = {
       purpose = "The Deadmines quest; pick it up before you go in",
       gates = { minLevel = 14 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Wilder Thistlenettle", npcId = 656, x = 65.4, y = 21.2 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Wilder Thistlenettle", npcId = 656, x = 70.3, y = 40.8 }, -- coords: ForeverDB
       },
     },
     {
@@ -302,7 +304,7 @@ goals[#goals + 1] = {
       purpose = "The Deadmines quest; pick it up before you go in",
       gates = { minLevel = 15 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Wilder Thistlenettle", npcId = 656, x = 65.4, y = 21.2 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Wilder Thistlenettle", npcId = 656, x = 70.3, y = 40.8 }, -- coords: ForeverDB
       },
     },
     {
@@ -313,7 +315,7 @@ goals[#goals + 1] = {
       purpose = "The Deadmines quest; pick it up before you go in",
       gates = { minLevel = 15 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Shoni the Shilent", npcId = 6579, x = 55.5, y = 12.5 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Shoni the Shilent", npcId = 6579, x = 62.6, y = 34.1 }, -- coords: ForeverDB
       },
     },
     {
@@ -385,7 +387,7 @@ goals[#goals + 1] = {
       purpose = "The Stockade quest; pick it up before you go in",
       gates = { minLevel = 22 },
       sources = {
-        { type = "questgiver", zone = "Redridge Mountains", faction = "Alliance", npc = "Guard Berton", npcId = 859, x = 26.3, y = 46.6 }, -- coords: Classic
+        { type = "questgiver", zone = "Redridge Mountains", faction = "Alliance", npc = "Guard Berton", npcId = 859, x = 21.2, y = 46.6 }, -- coords: ForeverDB
       },
     },
     {
@@ -407,7 +409,7 @@ goals[#goals + 1] = {
       purpose = "The Stockade quest; pick it up before you go in",
       gates = { minLevel = 22 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Warden Thelwater", npcId = 1719, x = 41.1, y = 58.1 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Warden Thelwater", npcId = 1719, x = 51.5, y = 69.4 }, -- coords: ForeverDB
       },
     },
     {
@@ -418,7 +420,7 @@ goals[#goals + 1] = {
       purpose = "The Stockade quest; pick it up before you go in",
       gates = { minLevel = 22 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Nikova Raskol", npcId = 1721, x = 69.9, y = 39.0 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Nikova Raskol", npcId = 1721, x = 76.4, y = 63.7 }, -- coords: ForeverDB
       },
     },
     {
@@ -440,7 +442,7 @@ goals[#goals + 1] = {
       purpose = "The Stockade quest; pick it up before you go in; after The Unsent Letter from Edwin VanCleef; leads to The Stockade Riots",
       gates = { minLevel = 16, questsDone = { 373 } },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Baros Alexston", npcId = 1646, x = 49.2, y = 30.3 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Baros Alexston", npcId = 1646, x = 57.7, y = 47.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -451,7 +453,7 @@ goals[#goals + 1] = {
       purpose = "The Stockade quest; pick it up before you go in",
       gates = { minLevel = 16, questsDone = { 389 } },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Warden Thelwater", npcId = 1719, x = 41.1, y = 58.1 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Warden Thelwater", npcId = 1719, x = 51.5, y = 69.4 }, -- coords: ForeverDB
       },
     },
   },
@@ -610,7 +612,7 @@ goals[#goals + 1] = {
       purpose = "Gnomeregan quest; pick it up before you go in",
       gates = { minLevel = 20 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Shoni the Shilent", npcId = 6579, x = 55.5, y = 12.5 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Shoni the Shilent", npcId = 6579, x = 62.6, y = 34.1 }, -- coords: ForeverDB
       },
     },
     {
@@ -756,7 +758,7 @@ goals[#goals + 1] = {
       purpose = "Scarlet Monastery quest; pick it up before you go in; starts the chain that ends with In the Name of the Light",
       gates = { minLevel = 34 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Brother Crowley", npcId = 12336, x = 42.6, y = 24.2 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Brother Crowley", npcId = 12336, x = 52.6, y = 43.2 }, -- coords: ForeverDB
       },
     },
     {
@@ -840,7 +842,7 @@ goals[#goals + 1] = {
       purpose = "Razorfen Downs quest; pick it up before you go in",
       gates = { minLevel = 39 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Archbishop Benedictus", npcId = 1284, x = 39.6, y = 27.2 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Archbishop Benedictus", npcId = 1284, x = 50.3, y = 45.5 }, -- coords: ForeverDB
       },
     },
     {
@@ -1429,7 +1431,7 @@ goals[#goals + 1] = {
       purpose = "Sunken Temple quest; pick it up before you go in; starts the chain that ends with Into The Temple of Atal'Hakkar",
       gates = { minLevel = 38 },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Brohann Caskbelly", npcId = 5384, x = 64.3, y = 20.6 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Brohann Caskbelly", npcId = 5384, x = 69.4, y = 40.4 }, -- coords: ForeverDB
       },
     },
     {
@@ -1440,7 +1442,7 @@ goals[#goals + 1] = {
       purpose = "Sunken Temple quest; pick it up before you go in",
       gates = { minLevel = 41, questsDone = { 1469 } },
       sources = {
-        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Brohann Caskbelly", npcId = 5384, x = 64.3, y = 20.6 }, -- coords: Classic
+        { type = "questgiver", zone = "Stormwind City", faction = "Alliance", npc = "Brohann Caskbelly", npcId = 5384, x = 69.4, y = 40.4 }, -- coords: ForeverDB
       },
     },
     {
@@ -2282,7 +2284,7 @@ goals[#goals + 1] = {
       purpose = "Scholomance quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 81.5, y = 59.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 71.7, y = 49.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -2346,7 +2348,7 @@ goals[#goals + 1] = {
       purpose = "Scholomance quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 81.5, y = 59.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 71.7, y = 49.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -2399,7 +2401,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Smokey LaRue", npcId = 11033, x = 80.6, y = 58.0 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Smokey LaRue", npcId = 11033, x = 70.9, y = 48.4 }, -- coords: ForeverDB
       },
     },
     {
@@ -2410,7 +2412,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Duke Nicholas Zverenhoff", npcId = 11039, x = 81.4, y = 59.8 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Duke Nicholas Zverenhoff", npcId = 11039, x = 71.6, y = 50.1 }, -- coords: ForeverDB
       },
     },
     {
@@ -2421,7 +2423,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in; leads to Egan's The Restless Souls",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Caretaker Alen", npcId = 11038, x = 79.5, y = 63.9 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Caretaker Alen", npcId = 11038, x = 69.9, y = 53.7 }, -- coords: ForeverDB
       },
     },
     {
@@ -2432,7 +2434,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55, questsDone = { 5281 } },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Egan", npcId = 11140, x = 14.4, y = 33.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Egan", npcId = 11140, x = 11.4, y = 26.6 }, -- coords: ForeverDB
       },
     },
     {
@@ -2443,7 +2445,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 81.5, y = 59.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 71.7, y = 49.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -2454,7 +2456,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55, questsDone = { 5212 } },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 81.5, y = 59.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 71.7, y = 49.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -2465,7 +2467,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Leonid Barthalomew the Revered", npcId = 11036, x = 81.7, y = 57.8 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Leonid Barthalomew the Revered", npcId = 11036, x = 71.9, y = 48.3 }, -- coords: ForeverDB
       },
     },
   },
@@ -2485,7 +2487,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Smokey LaRue", npcId = 11033, x = 80.6, y = 58.0 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Smokey LaRue", npcId = 11033, x = 70.9, y = 48.4 }, -- coords: ForeverDB
       },
     },
     {
@@ -2496,7 +2498,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Duke Nicholas Zverenhoff", npcId = 11039, x = 81.4, y = 59.8 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Duke Nicholas Zverenhoff", npcId = 11039, x = 71.6, y = 50.1 }, -- coords: ForeverDB
       },
     },
     {
@@ -2507,7 +2509,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in; leads to Egan's The Restless Souls",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Caretaker Alen", npcId = 11038, x = 79.5, y = 63.9 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Caretaker Alen", npcId = 11038, x = 69.9, y = 53.7 }, -- coords: ForeverDB
       },
     },
     {
@@ -2518,7 +2520,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55, questsDone = { 5281 } },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Egan", npcId = 11140, x = 14.4, y = 33.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Egan", npcId = 11140, x = 11.4, y = 26.6 }, -- coords: ForeverDB
       },
     },
     {
@@ -2529,7 +2531,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 81.5, y = 59.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 71.7, y = 49.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -2540,7 +2542,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55, questsDone = { 5212 } },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 81.5, y = 59.7 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Betina Bigglezink", npcId = 11035, x = 71.7, y = 49.9 }, -- coords: ForeverDB
       },
     },
     {
@@ -2551,7 +2553,7 @@ goals[#goals + 1] = {
       purpose = "Stratholme quest; pick it up before you go in",
       gates = { minLevel = 55 },
       sources = {
-        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Leonid Barthalomew the Revered", npcId = 11036, x = 81.7, y = 57.8 }, -- coords: Classic
+        { type = "questgiver", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Leonid Barthalomew the Revered", npcId = 11036, x = 71.9, y = 48.3 }, -- coords: ForeverDB
       },
     },
   },

@@ -74,6 +74,22 @@ python3 tools/data/generate.py --check           # what CI runs: snapshot in, no
 python3 -m unittest discover -s tools/data/tests
 ```
 
+## Coordinates in hand-written files
+
+Hand-written data files (`Dungeons.lua`, `Professions.lua`, ...) don't go
+through `confirmed.json`, so `coords.py` checks their map coordinates against
+ForeverDB instead. Forever redrew some maps (Stormwind City, Eastern
+Plaguelands, Redridge Mountains), so a coordinate copied from a Classic
+database puts the pin in the wrong place. ForeverDB lists an NPC's Forever
+map spot first; any later spots can be Classic-map leftovers.
+
+```sh
+python3 tools/data/coords.py --db tools/data/cache/forever.json.gz --fix   # refresh spots.json, fix the Lua
+python3 tools/data/coords.py --check                                       # what CI runs (offline)
+```
+
+`spots.json` keeps the Forever spot of every NPC these files place.
+
 ## On a Forever patch
 
 `.github/workflows/data-check.yml` runs `patch_check.py` every day at 08:37
