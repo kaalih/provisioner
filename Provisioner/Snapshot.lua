@@ -31,7 +31,9 @@ end
 
 -- Kept skill lines by SkillLine id (Classic ids, wowhead classic and
 -- warcraft.wiki.gg SkillLine.dbc). Names are the English client names; a
--- weapon line also lists the name the curated data uses where they differ.
+-- weapon line also lists the name the curated data uses where they differ,
+-- last. A kept line is stored under that last name, so the client's "Swords"
+-- matches the Weapon skills Goal's "One-Handed Swords".
 local SKILL_LINES = {
   [171] = { kind = "profession", names = { "Alchemy" } },
   [164] = { kind = "profession", names = { "Blacksmithing" } },
@@ -62,11 +64,22 @@ local SKILL_LINES = {
   [55] = { kind = "weapon", names = { "Two-Handed Swords" } },
 }
 
-local KIND_BY_NAME = {}
+local KIND_BY_NAME, DATA_NAME = {}, {}
 for _, line in pairs(SKILL_LINES) do
   for _, name in ipairs(line.names) do
     KIND_BY_NAME[name] = line.kind
+    DATA_NAME[name] = line.names[#line.names]
   end
+end
+
+--- The name the curated data uses for a skill line: by its id when known,
+--- else by its client name; otherwise the client name unchanged.
+function Snapshot.dataName(name, id)
+  local line = SKILL_LINES[tonumber(id) or 0]
+  if line then
+    return line.names[#line.names]
+  end
+  return DATA_NAME[name] or name
 end
 
 -- SkillLine categories (SkillLineCategory.dbc): 6 weapon, 9 secondary,
@@ -125,7 +138,7 @@ function Snapshot.readSkillLine(first, ...)
   return first, isHeader, tonumber(rank), tonumber(maxRank), nil, nil, isAbandonable
 end
 
---- Reads skill lines through count() and info(i) into skills, by name,
+--- Reads skill lines through count() and info(i) into skills, by data name,
 --- keeping only the lines Snapshot.skillKind keeps. Each kept line has its
 --- kind. Returns how many lines it added. An erroring call ends the read.
 function Snapshot.readSkillLines(skills, count, info)
@@ -141,10 +154,11 @@ function Snapshot.readSkillLines(skills, count, info)
     end
     local name, isHeader, rank, maxRank, id, category, isAbandonable =
       Snapshot.readSkillLine(unpack(results, 2, table.maxn(results)))
-    if type(name) == "string" and name ~= "" and not isHeader and not skills[name] then
+    if type(name) == "string" and name ~= "" and not isHeader then
       local kind = Snapshot.skillKind(name, id, category, isAbandonable)
-      if kind then
-        skills[name] = { rank = rank or 0, max = maxRank or 0, kind = kind }
+      local key = Snapshot.dataName(name, id)
+      if kind and not skills[key] then
+        skills[key] = { rank = rank or 0, max = maxRank or 0, kind = kind }
         added = added + 1
       end
     end

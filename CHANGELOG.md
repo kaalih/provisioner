@@ -36,6 +36,8 @@ GitHub Release notes.
 
 ### Fixed
 
+- A weapon skill the character knows counts as trained even when the client
+  names it "Swords" or "Axes" and the data says "One-Handed Swords".
 - `/prov skills` and the snapshot keep only professions, the weapon skills
   the Weapon skills Goal trains, and Riding; talent lines, armor
   proficiencies and languages are dropped (#47).

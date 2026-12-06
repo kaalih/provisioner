@@ -192,3 +192,61 @@ describe("Snapshot.readSkillLines filtering", function()
     assert.are.same({}, skills)
   end)
 end)
+
+describe("weapon skills the character knows", function()
+  local ns = helper.load(
+    "Provisioner/Snapshot.lua",
+    "Provisioner/Core.lua",
+    "Provisioner/Data/Data.lua",
+    "Provisioner/Data/RidingWeapons.lua"
+  )
+  local Core, data = ns.Core, ns.Data
+
+  local function phaseOf(snapshot, requirementId)
+    for _, goal in ipairs(Core.goals(data, snapshot, {})) do
+      for _, row in ipairs(goal.requirements) do
+        if row.requirementId == requirementId then
+          return row.phase
+        end
+      end
+    end
+  end
+
+  local function warrior(skillLines)
+    local skills = {}
+    local count, info = lines(skillLines)
+    ns.Snapshot.readSkillLines(skills, count, info)
+    return {
+      class = "WARRIOR", faction = "Alliance", level = 20,
+      completedQuests = {}, questLog = {}, items = {}, spells = {}, skills = skills,
+    }
+  end
+
+  it("stores the client's Swords under the data's One-Handed Swords", function()
+    local skills = {}
+    local count, info = lines({ { multi = { "Swords", false, nil, 50, 0, 0, 100 } } })
+    ns.Snapshot.readSkillLines(skills, count, info)
+    assert.are.same({ ["One-Handed Swords"] = { rank = 50, max = 100, kind = "weapon" } }, skills)
+  end)
+
+  it("stores a C_SkillInfo line by id under the data's name", function()
+    local skills = {}
+    local count, info = lines({ { skillLineName = "Sabres", skillLineID = 43, skillLineRank = 5, skillLineMaxRank = 100 } })
+    ns.Snapshot.readSkillLines(skills, count, info)
+    assert.are.same({ ["One-Handed Swords"] = { rank = 5, max = 100, kind = "weapon" } }, skills)
+  end)
+
+  it("counts the One-Handed Swords training Done when the client calls it Swords", function()
+    local snapshot = warrior({
+      { multi = { "Weapon Skills", true } },
+      { multi = { "Swords", false, nil, 50, 0, 0, 100 } },
+    })
+    assert.are.equal("Done", phaseOf(snapshot, "weapons-one-handed-swords"))
+    assert.are.equal("Needed", phaseOf(snapshot, "weapons-two-handed-swords"))
+  end)
+
+  it("counts it Done when the client already says One-Handed Swords", function()
+    local snapshot = warrior({ { multi = { "One-Handed Swords", false, nil, 50, 0, 0, 100 } } })
+    assert.are.equal("Done", phaseOf(snapshot, "weapons-one-handed-swords"))
+  end)
+end)
