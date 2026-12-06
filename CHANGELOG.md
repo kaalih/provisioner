@@ -26,6 +26,8 @@ GitHub Release notes.
 - Item tooltips.
 - Keep warning bag borders at the vendor.
 - Minimap button and Settings panel.
+- Here widget: an on-screen list of what to do in the current zone, with a
+  pin per row for a waypoint (`/prov widget`).
 - Release packaging: pushing a `v*` tag builds the addon zip and attaches it to
   a GitHub Release.
 

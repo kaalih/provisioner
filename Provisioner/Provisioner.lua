@@ -6,7 +6,7 @@ local addonName, ns = ...
 local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer, ItemTooltip, KeepWarning =
   ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer, ns.ItemTooltip,
   ns.KeepWarning
-local MinimapButton, SettingsPanel = ns.Minimap, ns.SettingsPanel
+local MinimapButton, SettingsPanel, ZoneWidget = ns.Minimap, ns.SettingsPanel, ns.ZoneWidget
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -70,6 +70,9 @@ local function settings()
   if ProvisionerDB.mapMarkers == nil then
     ProvisionerDB.mapMarkers = true
   end
+  if ProvisionerDB.hereWidget == nil then
+    ProvisionerDB.hereWidget = true
+  end
   return ProvisionerDB
 end
 
@@ -78,6 +81,26 @@ local function updateMarkers()
   local db = charDB()
   local on = settings().mapMarkers
   MapMarkers.update(on and Core.mapMarkers(data, Snapshot.build(watched, db.bank), db.plan) or {}, on)
+end
+
+-- The Here widget follows every refresh, like the map markers.
+local function updateWidget()
+  local s = settings()
+  if not s.hereWidget then
+    ZoneWidget.hide()
+    return
+  end
+  local db = charDB()
+  ZoneWidget.render(Core.hereWidget(data, Snapshot.build(watched, db.bank), db.plan, db.collapsed), s.widgetFolded)
+end
+
+function ns.toggleWidgetFolded()
+  if InCombatLockdown() then
+    return
+  end
+  local s = settings()
+  s.widgetFolded = not s.widgetFolded or nil
+  updateWidget()
 end
 
 local merchantOpen = false
@@ -116,6 +139,7 @@ local function refresh()
   end
   pendingRefresh = false
   updateMarkers()
+  updateWidget()
   if Tracker.isShown() then
     Tracker.render(trackerAnswer())
   end
@@ -330,6 +354,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
           openPlanEditor = openPlanEditor,
         })
       end)
+      setup("the Here widget", function()
+        ZoneWidget.setup(settings())
+      end)
       setup("the settings panel", function()
         SettingsPanel.setup({
           settings = settings,
@@ -446,6 +473,17 @@ SlashCmdList.PROVISIONER = function(msg)
     local db = settings()
     db.mapMarkers = not db.mapMarkers
     print("|cffffd100Provisioner:|r map markers " .. (db.mapMarkers and "on" or "off") .. ".")
+    refresh()
+    return
+  end
+  if msg and msg:lower():match("^%s*widget%s*$") then
+    if InCombatLockdown() then
+      print("|cffffd100Provisioner:|r try again after combat.")
+      return
+    end
+    local db = settings()
+    db.hereWidget = not db.hereWidget
+    print("|cffffd100Provisioner:|r Here widget " .. (db.hereWidget and "on" or "off") .. ".")
     refresh()
     return
   end

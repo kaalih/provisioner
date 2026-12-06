@@ -11,6 +11,7 @@ Core.lua
 CoreVendor.lua
 CoreTrainer.lua
 CoreTooltip.lua
+CoreWidget.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
@@ -23,6 +24,7 @@ Waypoint.lua
 MapMarkers.lua
 Banner.lua
 Tracker.lua
+ZoneWidget.lua
 PlanEditor.lua
 Vendor.lua
 KeepWarning.lua
