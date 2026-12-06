@@ -23,6 +23,10 @@ goals[#goals + 1] = {
       quantity = 20,
       purpose = "Clamlette Surprise, the Cooking 300 quest (Dirge Quikcleave, Gadgetzan, Tanaris)",
       doneWhen = { questTurnedIn = 6610 }, -- Clamlette Surprise
+      -- Only for characters who have Cooking. No skill threshold, so the
+      -- cheese shows early enough to buy it in Stormwind. Planned professions
+      -- (#8) will lift this gate for characters who haven't learned it yet.
+      gates = { profession = { name = "Cooking" } },
       sources = {
         { type = "vendor", zone = "Stormwind City", npc = "Elaine Trias", npcId = 483 },
       },

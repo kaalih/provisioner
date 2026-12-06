@@ -18,7 +18,13 @@ local function charDB()
   db.plan = db.plan or {}
   db.plan.markedDone = db.plan.markedDone or {}
   db.collapsed = db.collapsed or {}
+  db.bank = db.bank or {}
   return db
+end
+
+local function trackerAnswer()
+  local db = charDB()
+  return Core.tracker(data, Snapshot.build(watched, db.bank), db.plan), db.collapsed
 end
 
 local function refresh()
@@ -30,8 +36,7 @@ local function refresh()
     return
   end
   pendingRefresh = false
-  local db = charDB()
-  Tracker.render(Core.tracker(data, Snapshot.build(watched), db.plan), db.collapsed)
+  Tracker.render(trackerAnswer())
 end
 
 local function open()
@@ -41,8 +46,7 @@ local function open()
     ns.openAfterCombat = true
     return
   end
-  local db = charDB()
-  Tracker.render(Core.tracker(data, Snapshot.build(watched), db.plan), db.collapsed)
+  Tracker.render(trackerAnswer())
 end
 
 function ns.toggleGoal(goalId)
@@ -52,6 +56,24 @@ function ns.toggleGoal(goalId)
   local db = charDB()
   db.collapsed[goalId] = not db.collapsed[goalId] or nil
   refresh()
+end
+
+--- Marks a Requirement done by hand from the tracker.
+function ns.markDone(requirementId)
+  if InCombatLockdown() then
+    return
+  end
+  local db = charDB()
+  db.plan = Core.markDone(db.plan, requirementId)
+  refresh()
+end
+
+-- The bank cache is refreshed whenever the bank is open, tracker shown or not,
+-- and saved per character so it survives across sessions.
+local bankOpen = false
+
+local function refreshBankCache()
+  charDB().bank = Snapshot.bankCounts(watched)
 end
 
 local function debouncedRefresh()
@@ -71,6 +93,11 @@ events:RegisterEvent("QUEST_ACCEPTED")
 events:RegisterEvent("QUEST_TURNED_IN")
 events:RegisterEvent("QUEST_REMOVED")
 events:RegisterEvent("PLAYER_LEVEL_UP")
+events:RegisterEvent("SKILL_LINES_CHANGED")
+events:RegisterEvent("LEARNED_SPELL_IN_TAB")
+events:RegisterEvent("BANKFRAME_OPENED")
+events:RegisterEvent("BANKFRAME_CLOSED")
+events:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 
@@ -80,7 +107,22 @@ events:SetScript("OnEvent", function(_, event, arg1)
       ProvisionerDB = ProvisionerDB or {}
       charDB()
     end
+  elseif event == "BANKFRAME_OPENED" then
+    bankOpen = true
+    refreshBankCache()
+    refresh()
+  elseif event == "BANKFRAME_CLOSED" then
+    bankOpen = false
+  elseif event == "PLAYERBANKSLOTS_CHANGED" then
+    if bankOpen then
+      refreshBankCache()
+      debouncedRefresh()
+    end
   elseif event == "BAG_UPDATE_DELAYED" then
+    -- Moving items between bags and bank changes both counts.
+    if bankOpen then
+      refreshBankCache()
+    end
     debouncedRefresh()
   elseif event == "QUEST_TURNED_IN" then
     Snapshot.noteTurnedIn(arg1)
@@ -99,7 +141,13 @@ end)
 
 SLASH_PROVISIONER1 = "/prov"
 SLASH_PROVISIONER2 = "/provisioner"
-SlashCmdList.PROVISIONER = function()
+SlashCmdList.PROVISIONER = function(msg)
+  if msg and msg:lower():match("^%s*undone%s*$") then
+    charDB().plan.markedDone = {}
+    print("|cffffd100Provisioner:|r cleared every Requirement you marked done.")
+    refresh()
+    return
+  end
   if Tracker.isShown() then
     if not InCombatLockdown() then
       Tracker.hide()

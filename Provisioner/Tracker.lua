@@ -20,7 +20,7 @@ local GREEN, YELLOW, GREY = "|cff40ff40", "|cffffd100", "|cffa0a0a0"
 local function sourceText(sources)
   local parts = {}
   for _, source in ipairs(sources) do
-    if source.type == "vendor" or source.type == "trainer" then
+    if source.type == "vendor" or source.type == "trainer" or source.type == "questgiver" then
       if source.npc then
         parts[#parts + 1] = source.zone .. " (" .. source.npc .. ")"
       else
@@ -35,10 +35,12 @@ end
 
 local function rowText(row)
   local first
-  if row.phase == "Held" then
-    first = GREEN .. "Held|r " .. row.quantity .. " " .. row.itemName .. GREY .. " (have " .. row.have .. ")|r"
+  if row.kind ~= "item" then
+    first = YELLOW .. (row.action or "Do") .. "|r " .. (row.name or "?")
+  elseif row.phase == "Held" then
+    first = GREEN .. "Held|r " .. row.quantity .. " " .. (row.name or "?") .. GREY .. " (have " .. row.have .. ", keep them)|r"
   else
-    first = YELLOW .. (row.action or "Get") .. "|r " .. row.quantity .. " " .. (row.itemName or "?") .. GREY .. " (have " .. (row.have or 0) .. ")|r"
+    first = YELLOW .. (row.action or "Get") .. "|r " .. row.quantity .. " " .. (row.name or "?") .. GREY .. " (have " .. (row.have or 0) .. ")|r"
   end
   local second = GREY .. "for " .. row.goalName .. " | " .. sourceText(row.sources) .. "|r"
   return first .. "\n" .. second
@@ -59,15 +61,36 @@ local function header(index)
   return button
 end
 
+local DONE_BUTTON_WIDTH = 40
+
+-- A row is a frame with the text and a "Done" button that marks the
+-- Requirement done by hand, for things Provisioner can't see.
 local function row(index)
-  local text = rows[index]
-  if not text then
-    text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    text:SetJustifyH("LEFT")
-    text:SetWidth(WIDTH - 2 * PADDING - 12)
-    rows[index] = text
+  local line = rows[index]
+  if not line then
+    line = CreateFrame("Frame", nil, frame)
+    line:SetSize(WIDTH - 2 * PADDING - 12, ROW_HEIGHT)
+    line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    line.text:SetJustifyH("LEFT")
+    line.text:SetPoint("TOPLEFT")
+    line.text:SetWidth(WIDTH - 2 * PADDING - 12 - DONE_BUTTON_WIDTH - 4)
+    line.done = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
+    line.done:SetSize(DONE_BUTTON_WIDTH, 18)
+    line.done:SetPoint("TOPRIGHT")
+    line.done:SetText("Done")
+    line.done:SetScript("OnClick", function(self)
+      ns.markDone(self.requirementId)
+    end)
+    line.done:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText("Mark done")
+      GameTooltip:AddLine("For something Provisioner can't see. /prov undone brings marked rows back.", 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    line.done:SetScript("OnLeave", GameTooltip_Hide)
+    rows[index] = line
   end
-  return text
+  return line
 end
 
 local function create()
@@ -109,8 +132,8 @@ function Tracker.render(goals, collapsed)
   for _, button in ipairs(headers) do
     button:Hide()
   end
-  for _, text in ipairs(rows) do
-    text:Hide()
+  for _, line in ipairs(rows) do
+    line:Hide()
   end
 
   local y = -TOP_OFFSET
@@ -127,11 +150,12 @@ function Tracker.render(goals, collapsed)
     if not collapsed[goal.id] then
       for _, requirement in ipairs(goal.requirements) do
         rowIndex = rowIndex + 1
-        local text = row(rowIndex)
-        text:SetText(rowText(requirement))
-        text:ClearAllPoints()
-        text:SetPoint("TOPLEFT", PADDING + 12, y)
-        text:Show()
+        local line = row(rowIndex)
+        line.text:SetText(rowText(requirement))
+        line.done.requirementId = requirement.requirementId
+        line:ClearAllPoints()
+        line:SetPoint("TOPLEFT", PADDING + 12, y)
+        line:Show()
         y = y - ROW_HEIGHT
       end
     end
