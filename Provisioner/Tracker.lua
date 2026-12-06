@@ -42,6 +42,9 @@ local function rowText(row)
   else
     first = YELLOW .. (row.action or "Get") .. "|r " .. row.quantity .. " " .. (row.name or "?") .. GREY .. " (have " .. (row.have or 0) .. ")|r"
   end
+  if row.planned then
+    first = first .. " " .. GREEN .. "(planned)|r"
+  end
   local second = GREY .. "for " .. row.goalName .. " | " .. sourceText(row.sources) .. "|r"
   return first .. "\n" .. second
 end
