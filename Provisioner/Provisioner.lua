@@ -5,6 +5,7 @@ local addonName, ns = ...
 
 local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer, ItemTooltip =
   ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer, ns.ItemTooltip
+local MinimapButton, SettingsPanel = ns.Minimap, ns.SettingsPanel
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -200,6 +201,17 @@ local function open()
   Tracker.render(trackerAnswer())
 end
 
+-- Bare /prov and a left-click on the minimap button.
+local function toggleTracker()
+  if Tracker.isShown() then
+    if not InCombatLockdown() then
+      Tracker.hide()
+    end
+  else
+    open()
+  end
+end
+
 function ns.toggleHere()
   if InCombatLockdown() then
     return
@@ -288,6 +300,17 @@ events:SetScript("OnEvent", function(_, event, arg1)
         local db = charDB()
         return Core.tooltipIndex(data, Snapshot.build(watched, db.bank), db.plan)
       end)
+      MinimapButton.setup(settings(), {
+        toggleTracker = toggleTracker,
+        openPlanEditor = openPlanEditor,
+      })
+      SettingsPanel.setup({
+        settings = settings,
+        tooltipSettings = ItemTooltip.settings,
+        refresh = refresh,
+        openTracker = open,
+        openPlanEditor = openPlanEditor,
+      })
       local problems = ns.DataCheck.check(data)
       if #problems > 0 then
         print("|cffff4040Provisioner:|r curated data has " .. #problems .. " problem(s); first: " .. problems[1])
@@ -376,6 +399,18 @@ SlashCmdList.PROVISIONER = function(msg)
     refresh()
     return
   end
+  if msg and msg:lower():match("^%s*settings%s*$") then
+    SettingsPanel.open()
+    return
+  end
+  if msg and msg:lower():match("^%s*minimap%s*$") then
+    if not MinimapButton.setHidden(not MinimapButton.isHidden()) then
+      print("|cffffd100Provisioner:|r try again after combat.")
+      return
+    end
+    print("|cffffd100Provisioner:|r minimap button " .. (MinimapButton.isHidden() and "hidden" or "shown") .. ".")
+    return
+  end
   local tooltipArg = msg and msg:lower():match("^%s*tooltips?%s*(%a*)%s*$")
   if tooltipArg then
     ItemTooltip.command(tooltipArg)
@@ -408,11 +443,5 @@ SlashCmdList.PROVISIONER = function(msg)
     refresh()
     return
   end
-  if Tracker.isShown() then
-    if not InCombatLockdown() then
-      Tracker.hide()
-    end
-  else
-    open()
-  end
+  toggleTracker()
 end

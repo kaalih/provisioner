@@ -23,4 +23,6 @@ PlanEditor.lua
 Vendor.lua
 Trainer.lua
 ItemTooltip.lua
+Minimap.lua
+Settings.lua
 Provisioner.lua
