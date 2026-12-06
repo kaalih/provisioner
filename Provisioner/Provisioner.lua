@@ -3,7 +3,7 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker, PlanEditor = ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor
+local Core, Snapshot, Tracker, PlanEditor, Banner = ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -24,9 +24,35 @@ local function charDB()
   return db
 end
 
+-- The Here filter and the zones bannered this session live in memory only.
+local hereFilter = false
+local banneredZones = {}
+
 local function trackerAnswer()
   local db = charDB()
-  return Core.tracker(data, Snapshot.build(watched, db.bank), db.plan), db.collapsed
+  local snapshot = Snapshot.build(watched, db.bank)
+  local goals
+  if hereFilter then
+    goals = Core.here(data, snapshot, db.plan)
+  else
+    goals = Core.tracker(data, snapshot, db.plan)
+  end
+  return goals, db.collapsed, { here = hereFilter, zone = snapshot.zone }
+end
+
+-- Shows the zone banner if Here is not empty and this zone hasn't had one
+-- this session. Never in combat: the zone is checked again when combat ends.
+local function maybeBanner()
+  if InCombatLockdown() then
+    return
+  end
+  local db = charDB()
+  local snapshot = Snapshot.build(watched, db.bank)
+  local banner = Core.banner(data, snapshot, db.plan, snapshot.zone, banneredZones)
+  if banner then
+    banneredZones[banner.zone] = true
+    Banner.show(banner)
+  end
 end
 
 local function planAnswer()
@@ -104,6 +130,23 @@ local function open()
   Tracker.render(trackerAnswer())
 end
 
+function ns.toggleHere()
+  if InCombatLockdown() then
+    return
+  end
+  hereFilter = not hereFilter
+  refresh()
+end
+
+--- Opens the tracker filtered to Here (from the banner).
+function ns.openHere()
+  if InCombatLockdown() then
+    return
+  end
+  hereFilter = true
+  Tracker.render(trackerAnswer())
+end
+
 function ns.toggleGoal(goalId)
   if InCombatLockdown() then
     return
@@ -154,6 +197,7 @@ events:RegisterEvent("BANKFRAME_OPENED")
 events:RegisterEvent("BANKFRAME_CLOSED")
 events:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 
 events:SetScript("OnEvent", function(_, event, arg1)
@@ -186,7 +230,14 @@ events:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "QUEST_TURNED_IN" then
     Snapshot.noteTurnedIn(arg1)
     refresh()
+  elseif event == "ZONE_CHANGED_NEW_AREA" or event == "PLAYER_ENTERING_WORLD" then
+    if not InCombatLockdown() then
+      Banner.hide()
+    end
+    maybeBanner()
+    refresh()
   elseif event == "PLAYER_REGEN_ENABLED" then
+    maybeBanner()
     if ns.openAfterCombat then
       ns.openAfterCombat = nil
       open()
