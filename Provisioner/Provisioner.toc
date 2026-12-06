@@ -8,6 +8,7 @@
 ## OptionalDeps: TomTom
 
 Core.lua
+CoreVendor.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
@@ -17,4 +18,5 @@ MapMarkers.lua
 Banner.lua
 Tracker.lua
 PlanEditor.lua
+Vendor.lua
 Provisioner.lua
