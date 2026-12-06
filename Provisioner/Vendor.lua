@@ -24,7 +24,7 @@ local currentMatches = {}
 -- The NPC id from the vendor's GUID ("Creature-0-x-x-x-<npcId>-x"). A Forever
 -- hotfix obfuscates parts of creature GUIDs, so this may fail; the core then
 -- matches by name plus zone.
-local function npcIdFromGuid(guid)
+function Vendor.npcIdFromGuid(guid)
   if type(guid) ~= "string" then
     return nil
   end
@@ -73,7 +73,7 @@ function Vendor.read()
   local guid = UnitGUID("npc")
   local vendor = {
     zone = GetRealZoneText(),
-    npcId = npcIdFromGuid(guid),
+    npcId = Vendor.npcIdFromGuid(guid),
     npcName = UnitName("npc"),
     items = {},
   }
