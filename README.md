@@ -53,4 +53,11 @@ macOS or Git Bash), `scripts/package.sh 0.1.0` writes `dist/Provisioner-0.1.0.zi
 
 ## Development
 
-See `AGENTS.md` for the layout and how tests run.
+See `AGENTS.md` for the layout and how tests run, and `tools/data/README.md`
+for how the curated data is generated.
+
+## Licence
+
+Provisioner is free software under the GNU General Public License v3.0 (see
+`LICENSE`). Its curated data is generated from
+[ForeverDB](https://github.com/foreverfraddons/forever-db), which is GPL-3.0 too.

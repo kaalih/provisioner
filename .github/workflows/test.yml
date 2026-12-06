@@ -15,3 +15,14 @@ jobs:
       - uses: leafo/gh-actions-luarocks@v6
       - run: luarocks install busted
       - run: busted
+
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tools/data/tests
+      - name: Generated data matches its Goal definitions
+        run: python tools/data/generate.py --check

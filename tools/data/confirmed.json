@@ -1,0 +1,15 @@
+{
+  "confirmed": [
+    {
+      "type": "vendor",
+      "npcId": 483,
+      "npc": "Elaine Trias",
+      "item": 8932,
+      "zone": "Stormwind City",
+      "faction": "Alliance",
+      "build": "1.60.1",
+      "date": "2026-12-06",
+      "by": "Daniel, in game (the Cooking 300 tracer bullet)"
+    }
+  ]
+}
