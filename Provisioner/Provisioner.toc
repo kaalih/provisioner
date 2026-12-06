@@ -24,4 +24,6 @@ Vendor.lua
 KeepWarning.lua
 Trainer.lua
 ItemTooltip.lua
+Minimap.lua
+Settings.lua
 Provisioner.lua
