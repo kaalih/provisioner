@@ -3,8 +3,9 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer, ItemTooltip =
-  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer, ns.ItemTooltip
+local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer, ItemTooltip, KeepWarning =
+  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer, ns.ItemTooltip,
+  ns.KeepWarning
 local MinimapButton, SettingsPanel = ns.Minimap, ns.SettingsPanel
 local data = ns.Data
 local watched = Core.watched(data)
@@ -119,6 +120,8 @@ local function refresh()
   end
   if merchantOpen then
     Vendor.render(vendorAnswer())
+    local db = charDB()
+    KeepWarning.show(Core.keepItems(data, Snapshot.build(watched, db.bank), db.plan))
   end
   if trainerOpen then
     Trainer.render(trainerAnswer())
@@ -349,6 +352,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
     merchantOpen = false
     if not InCombatLockdown() then
       Vendor.clear()
+      KeepWarning.clear()
     end
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = false
