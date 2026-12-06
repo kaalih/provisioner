@@ -14,7 +14,10 @@ CoreTooltip.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
+Data\RidingWeapons.lua
+Data\Professions.lua
 Data\Class.lua
+Data\Dungeons.lua
 Snapshot.lua
 Waypoint.lua
 MapMarkers.lua

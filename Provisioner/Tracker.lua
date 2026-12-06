@@ -11,6 +11,10 @@ local PADDING = 12
 local HEADER_HEIGHT = 20
 local ROW_HEIGHT = 32
 local TOP_OFFSET = 32
+-- The window grows with its rows up to this height, then scrolls.
+local MAX_HEIGHT = 520
+local SCROLLBAR = 22
+local CONTENT_WIDTH = WIDTH - 2 * PADDING - SCROLLBAR
 
 local frame
 local headers, rows = {}, {}
@@ -52,8 +56,8 @@ end
 local function header(index)
   local button = headers[index]
   if not button then
-    button = CreateFrame("Button", nil, frame)
-    button:SetSize(WIDTH - 2 * PADDING, HEADER_HEIGHT)
+    button = CreateFrame("Button", nil, frame.content)
+    button:SetSize(CONTENT_WIDTH, HEADER_HEIGHT)
     button.text = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     button.text:SetPoint("LEFT")
     button:SetScript("OnClick", function(self)
@@ -72,12 +76,12 @@ local GO_BUTTON_WIDTH = 30
 local function row(index)
   local line = rows[index]
   if not line then
-    line = CreateFrame("Frame", nil, frame)
-    line:SetSize(WIDTH - 2 * PADDING - 12, ROW_HEIGHT)
+    line = CreateFrame("Frame", nil, frame.content)
+    line:SetSize(CONTENT_WIDTH - 12, ROW_HEIGHT)
     line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.text:SetJustifyH("LEFT")
     line.text:SetPoint("TOPLEFT")
-    line.text:SetWidth(WIDTH - 2 * PADDING - 12 - DONE_BUTTON_WIDTH - GO_BUTTON_WIDTH - 8)
+    line.text:SetWidth(CONTENT_WIDTH - 12 - DONE_BUTTON_WIDTH - GO_BUTTON_WIDTH - 8)
     line.go = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
     line.go:SetSize(GO_BUTTON_WIDTH, 18)
     line.go:SetPoint("TOPRIGHT", -DONE_BUTTON_WIDTH - 4, 0)
@@ -124,8 +128,14 @@ local function create()
   frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   frame.title:SetPoint("TOP", 0, -5)
   frame.title:SetText("Provisioner")
-  frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-  frame.empty:SetPoint("TOPLEFT", PADDING, -TOP_OFFSET)
+  frame.scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+  frame.scroll:SetPoint("TOPLEFT", PADDING, -TOP_OFFSET)
+  frame.scroll:SetPoint("BOTTOMRIGHT", -PADDING - SCROLLBAR, PADDING)
+  frame.content = CreateFrame("Frame", nil, frame.scroll)
+  frame.content:SetSize(CONTENT_WIDTH, 1)
+  frame.scroll:SetScrollChild(frame.content)
+  frame.empty = frame.content:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+  frame.empty:SetPoint("TOPLEFT", 0, 0)
   frame.empty:SetText("Nothing to do: every tracked Goal is reached.")
   frame.here = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
   frame.here:SetSize(80, 18)
@@ -172,7 +182,7 @@ function Tracker.render(goals, collapsed, view)
     line:Hide()
   end
 
-  local y = -TOP_OFFSET
+  local y = 0
   local rowIndex = 0
   for goalIndex, goal in ipairs(goals) do
     local button = header(goalIndex)
@@ -180,7 +190,7 @@ function Tracker.render(goals, collapsed, view)
     local marker = collapsed[goal.id] and "[+] " or "[-] "
     button.text:SetText(marker .. goal.name .. " (" .. #goal.requirements .. ")")
     button:ClearAllPoints()
-    button:SetPoint("TOPLEFT", PADDING, y)
+    button:SetPoint("TOPLEFT", 0, y)
     button:Show()
     y = y - HEADER_HEIGHT
     if not collapsed[goal.id] then
@@ -197,7 +207,7 @@ function Tracker.render(goals, collapsed, view)
           line.go:Hide()
         end
         line:ClearAllPoints()
-        line:SetPoint("TOPLEFT", PADDING + 12, y)
+        line:SetPoint("TOPLEFT", 12, y)
         line:Show()
         y = y - ROW_HEIGHT
       end
@@ -210,6 +220,13 @@ function Tracker.render(goals, collapsed, view)
   else
     frame.empty:Hide()
   end
-  frame:SetHeight(-y + PADDING)
+  frame.content:SetHeight(math.max(1, -y))
+  frame:SetHeight(math.min(MAX_HEIGHT, -y + TOP_OFFSET + PADDING))
   frame:Show()
+  -- A shorter list than before must not leave the view scrolled past its end.
+  frame.scroll:UpdateScrollChildRect()
+  local range = frame.scroll:GetVerticalScrollRange()
+  if frame.scroll:GetVerticalScroll() > range then
+    frame.scroll:SetVerticalScroll(range)
+  end
 end

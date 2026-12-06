@@ -75,7 +75,8 @@ end
 
 --- The vendor's items that match a Needed Requirement, in vendor order.
 --- Each match: { index, item, itemName, need, have, missing, buy, calls,
---- short, goals = { goal names }, purposes = { purpose texts }, listed }.
+--- stack, short, goals = { goal names }, purposes = { purpose texts },
+--- listed }. stack is the vendor's items per purchase (at least 1).
 --- need is the Shopping list total and have the held count; buy is what the
 --- Buy button buys (0 when the vendor is sold out); listed is true when one
 --- of the item's Sources names this vendor. An item with nothing missing is
@@ -120,6 +121,7 @@ function Core.vendorMatches(data, snapshot, plan, vendor)
         missing = entry.missing,
         buy = buy,
         calls = calls,
+        stack = math.max(1, vendorItem.stack or 1),
         short = short,
         goals = info.goals,
         purposes = info.purposes,

@@ -116,6 +116,15 @@ local function onModifier(_, _, key)
   end
   if GameTooltip.RefreshData then
     GameTooltip:RefreshData()
+    return
+  end
+  -- No RefreshData (older tooltip code): run the owner's OnEnter again, which
+  -- sets the item anew and so calls our hook. Only for bag and bank buttons,
+  -- whose OnEnter just shows the item.
+  local owner = GameTooltip:GetOwner()
+  local onEnter = owner and owner.GetScript and owner:GetScript("OnEnter")
+  if onEnter and isBagItem(GameTooltip) then
+    onEnter(owner)
   end
 end
 
