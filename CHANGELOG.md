@@ -36,6 +36,9 @@ GitHub Release notes.
 
 ### Fixed
 
+- `/prov skills` and the snapshot keep only professions, the weapon skills
+  the Weapon skills Goal trains, and Riding; talent lines, armor
+  proficiencies and languages are dropped (#47).
 - Skill lines fall back to the Classic API when `C_SkillInfo` errors or returns
   nothing, so profession Goals don't silently vanish.
 - Unknown event names, a failing Settings API or a missing client function no

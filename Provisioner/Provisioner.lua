@@ -514,7 +514,7 @@ SlashCmdList.PROVISIONER = function(msg)
     local skills = Snapshot.build(watched, charDB().bank).skills
     local parts = {}
     for name, line in pairs(skills) do
-      parts[#parts + 1] = name .. " " .. line.rank .. "/" .. line.max
+      parts[#parts + 1] = name .. " " .. line.rank .. "/" .. line.max .. " (" .. (line.kind or "?") .. ")"
     end
     table.sort(parts)
     print("|cffffd100Provisioner skills:|r " .. (#parts > 0 and table.concat(parts, ", ") or "none found"))
