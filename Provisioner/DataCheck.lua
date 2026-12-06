@@ -26,6 +26,22 @@ local function isText(v)
   return type(v) == "string" and v ~= ""
 end
 
+-- A race or class value: one non-empty string or a non-empty list of them.
+local function isOneOrList(v)
+  if isText(v) then
+    return true
+  end
+  if type(v) ~= "table" or #v == 0 then
+    return false
+  end
+  for _, item in ipairs(v) do
+    if not isText(item) then
+      return false
+    end
+  end
+  return true
+end
+
 local function checkSource(source, where, problems)
   if NPC_SOURCES[source.type] then
     if not isText(source.zone) then
@@ -99,6 +115,9 @@ local function checkRequirement(req, where, problems)
   if gates and gates.faction and not FACTIONS[gates.faction] then
     problems[#problems + 1] = where .. ": unknown faction gate " .. tostring(gates.faction)
   end
+  if gates and gates.race ~= nil and not isOneOrList(gates.race) then
+    problems[#problems + 1] = where .. ": race gate must be a race token or a list of them"
+  end
 end
 
 local function checkGoal(goal, where, problems, seen)
@@ -121,6 +140,9 @@ local function checkGoal(goal, where, problems, seen)
   end
   if goal.group == "Class" and not when.class then
     problems[#problems + 1] = where .. ": class Goal needs suggestWhen.class"
+  end
+  if when.race ~= nil and not isOneOrList(when.race) then
+    problems[#problems + 1] = where .. ": suggestWhen.race must be a race token or a list of them"
   end
   if goal.group == "Professions" and not isText(when.profession) then
     problems[#problems + 1] = where .. ": profession Goal needs suggestWhen.profession"

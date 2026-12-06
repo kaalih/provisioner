@@ -85,8 +85,11 @@ end
 --- bankCache is the per-character cached bank counts from the last bank visit.
 function Snapshot.build(watched, bankCache)
   local _, class = UnitClass("player")
+  -- The race file token ("Scourge" for Undead), which curated race gates use.
+  local _, race = UnitRace("player")
   local snapshot = {
     class = class,
+    race = race,
     faction = UnitFactionGroup("player"),
     level = UnitLevel("player"),
     zone = GetRealZoneText(),
