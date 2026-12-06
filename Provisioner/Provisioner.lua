@@ -310,21 +310,35 @@ events:SetScript("OnEvent", function(_, event, arg1)
       settings()
       charDB()
       ItemTooltip.settings()
-      ItemTooltip.setup(function()
-        local db = charDB()
-        return Core.tooltipIndex(data, Snapshot.build(watched, db.bank), db.plan)
+      -- Each piece is set up on its own, so one client API Forever lacks
+      -- can't take the others down with it.
+      local function setup(what, fn)
+        local ok, err = pcall(fn)
+        if not ok then
+          print("|cffff4040Provisioner:|r " .. what .. " could not be set up: " .. tostring(err))
+        end
+      end
+      setup("item tooltips", function()
+        ItemTooltip.setup(function()
+          local db = charDB()
+          return Core.tooltipIndex(data, Snapshot.build(watched, db.bank), db.plan)
+        end)
       end)
-      MinimapButton.setup(settings(), {
-        toggleTracker = toggleTracker,
-        openPlanEditor = openPlanEditor,
-      })
-      SettingsPanel.setup({
-        settings = settings,
-        tooltipSettings = ItemTooltip.settings,
-        refresh = refresh,
-        openTracker = open,
-        openPlanEditor = openPlanEditor,
-      })
+      setup("the minimap button", function()
+        MinimapButton.setup(settings(), {
+          toggleTracker = toggleTracker,
+          openPlanEditor = openPlanEditor,
+        })
+      end)
+      setup("the settings panel", function()
+        SettingsPanel.setup({
+          settings = settings,
+          tooltipSettings = ItemTooltip.settings,
+          refresh = refresh,
+          openTracker = open,
+          openPlanEditor = openPlanEditor,
+        })
+      end)
       local problems = ns.DataCheck.check(data)
       if #problems > 0 then
         print("|cffff4040Provisioner:|r curated data has " .. #problems .. " problem(s); first: " .. problems[1])

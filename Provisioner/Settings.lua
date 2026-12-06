@@ -134,12 +134,21 @@ function Panel.setup(handlers)
   end
   h = handlers
   create()
+  -- The Settings API is untested on Forever: if it is missing or errors,
+  -- the old Interface Options list is used.
   local S = _G.Settings
-  if S and S.RegisterCanvasLayoutCategory then
-    category = S.RegisterCanvasLayoutCategory(panel, panel.name)
-    S.RegisterAddOnCategory(category)
-  elseif InterfaceOptions_AddCategory then
-    InterfaceOptions_AddCategory(panel)
+  local registered = false
+  if S and S.RegisterCanvasLayoutCategory and S.RegisterAddOnCategory then
+    registered = pcall(function()
+      category = S.RegisterCanvasLayoutCategory(panel, panel.name)
+      S.RegisterAddOnCategory(category)
+    end)
+    if not registered then
+      category = nil
+    end
+  end
+  if not registered and InterfaceOptions_AddCategory then
+    pcall(InterfaceOptions_AddCategory, panel)
   end
 end
 
@@ -151,11 +160,19 @@ function Panel.open()
   end
   local S = _G.Settings
   if category and S and S.OpenToCategory then
-    S.OpenToCategory(category.GetID and category:GetID() or category.ID)
-  elseif InterfaceOptionsFrame_OpenToCategory then
+    local ok = pcall(function()
+      S.OpenToCategory(category.GetID and category:GetID() or category.ID)
+    end)
+    if ok then
+      return
+    end
+  end
+  if InterfaceOptionsFrame_OpenToCategory then
     -- Called twice: the first call can land on the wrong page.
     InterfaceOptionsFrame_OpenToCategory(panel)
     InterfaceOptionsFrame_OpenToCategory(panel)
+  else
+    say("no settings window on this client; use /prov tooltips, /prov markers and /prov minimap.")
   end
 end
 
