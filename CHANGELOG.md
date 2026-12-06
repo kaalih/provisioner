@@ -18,6 +18,9 @@ GitHub Release notes.
 - Requirement kinds, gates, bank counts and marking a Requirement done.
 - The Plan: Suggested Goals, Goal status and the Plan editor.
 - Planned professions.
+- Plan editor as a tabbed window: one tab per Goal group, Goals expand to
+  show their next available Requirements with a waypoint pin, and dungeons
+  are sorted by level range.
 - Curated data format and a data check.
 - Here: the zone banner and waypoints (TomTom when installed).
 - World map markers at located Sources.

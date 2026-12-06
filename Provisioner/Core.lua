@@ -94,6 +94,7 @@ local function isDone(req, snapshot, plan)
   end
   return false
 end
+Core.isDone = isDone
 
 local function oneOf(value, allowed)
   if type(allowed) ~= "table" then
@@ -150,6 +151,7 @@ local function gatesMet(req, snapshot, plan)
   end
   return true
 end
+Core.gatesMet = gatesMet
 
 --- Held count: bags plus the bank as cached on the last bank visit.
 local function heldCount(snapshot, itemId)
@@ -167,6 +169,7 @@ local function sourcesFor(req, snapshot)
   end
   return result
 end
+Core.sourcesFor = sourcesFor
 
 local NPC_SOURCE = { vendor = true, trainer = true, questgiver = true }
 
@@ -197,6 +200,7 @@ local function waypointFor(sources, zone)
   end
   return first
 end
+Core.waypointFor = waypointFor
 
 local function hasVendorSource(sources)
   for _, source in ipairs(sources) do
@@ -220,6 +224,7 @@ local function actionFor(req, sources)
   end
   return nil
 end
+Core.actionFor = actionFor
 
 local function nameFor(req)
   if req.kind == "item" then
@@ -231,6 +236,7 @@ local function nameFor(req)
   end
   return nil
 end
+Core.nameFor = nameFor
 
 local TRACKED, SNOOZED, UNTRACKED = "Tracked", "Snoozed", "Untracked"
 Core.TRACKED, Core.SNOOZED, Core.UNTRACKED = TRACKED, SNOOZED, UNTRACKED
@@ -291,6 +297,7 @@ local function planEntry(goal, snapshot, plan)
     planned = isPlannedGoal(goal, snapshot, plan),
   }
 end
+Core.planEntry = planEntry
 
 -- Tracked Goals in data order.
 local function trackedGoals(data, snapshot, plan)
