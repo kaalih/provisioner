@@ -37,7 +37,7 @@ The character has enough of the item but the Goal it serves is not yet reached, 
 The Requirement's purpose is fulfilled (quest turned in, recipe learned, rank trained), so nothing more is shown.
 
 **Source**:
-One place where a Requirement can be met: a zone, optionally narrowed to an NPC. A Requirement can have many Sources.
+One place where a Requirement can be met: a vendor or trainer (a zone, optionally narrowed to an NPC), or a drop (a note only, with no zone). A Requirement can have many Sources.
 _Avoid_: Where, location
 
 **Shopping list**:
@@ -46,5 +46,5 @@ For one item, the sum of the quantities of all its Needed Requirements across ev
 ### Protection
 
 **Keep warning**:
-A warning shown when an item a Held Requirement counts on is about to be sold. It warns and never blocks the sale.
+A warning shown when an item that counts toward any Requirement that is not Done is about to be sold, whether that Requirement is Needed or Held. It warns and never blocks the sale.
 _Avoid_: Sell block, keep guard
