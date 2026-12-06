@@ -3,7 +3,8 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker, PlanEditor, Banner, Vendor = ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.Vendor
+local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor =
+  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -61,6 +62,22 @@ local function planAnswer()
   return Core.plan(data, snapshot, db.plan), Core.GROUPS, Core.professions(data, snapshot, db.plan)
 end
 
+-- Account-wide display settings, with their defaults.
+local function settings()
+  ProvisionerDB = ProvisionerDB or {}
+  if ProvisionerDB.mapMarkers == nil then
+    ProvisionerDB.mapMarkers = true
+  end
+  return ProvisionerDB
+end
+
+-- Map markers follow every change of the core's answer, map open or not.
+local function updateMarkers()
+  local db = charDB()
+  local on = settings().mapMarkers
+  MapMarkers.update(on and Core.mapMarkers(data, Snapshot.build(watched, db.bank), db.plan) or {}, on)
+end
+
 local merchantOpen = false
 
 local function vendorAnswer()
@@ -72,14 +89,12 @@ end
 -- suggestion, so learning or dropping a profession and levelling up (waking a
 -- Snoozed Goal) update the Plan through this refresh with no editor open.
 local function refresh()
-  if not Tracker.isShown() and not PlanEditor.isShown() and not merchantOpen then
-    return
-  end
   if InCombatLockdown() then
     pendingRefresh = true
     return
   end
   pendingRefresh = false
+  updateMarkers()
   if Tracker.isShown() then
     Tracker.render(trackerAnswer())
   end
@@ -240,7 +255,7 @@ events:RegisterEvent("MERCHANT_CLOSED")
 events:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" then
     if arg1 == addonName then
-      ProvisionerDB = ProvisionerDB or {}
+      settings()
       charDB()
       local problems = ns.DataCheck.check(data)
       if #problems > 0 then
@@ -299,6 +314,17 @@ end)
 SLASH_PROVISIONER1 = "/prov"
 SLASH_PROVISIONER2 = "/provisioner"
 SlashCmdList.PROVISIONER = function(msg)
+  if msg and msg:lower():match("^%s*markers%s*$") then
+    if InCombatLockdown() then
+      print("|cffffd100Provisioner:|r try again after combat.")
+      return
+    end
+    local db = settings()
+    db.mapMarkers = not db.mapMarkers
+    print("|cffffd100Provisioner:|r map markers " .. (db.mapMarkers and "on" or "off") .. ".")
+    refresh()
+    return
+  end
   if msg and msg:lower():match("^%s*skills%s*$") then
     -- In-game check that skill lines are read on this client.
     local skills = Snapshot.build(watched, charDB().bank).skills

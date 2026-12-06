@@ -425,6 +425,42 @@ function Core.banner(data, snapshot, plan, zone, shown)
   return { zone = zone, count = count }
 end
 
+local MARKER_SOURCE = { vendor = true, trainer = true }
+
+--- Map markers: one per located vendor or trainer Source of the Needed
+--- Requirements in Tracked Goals (gates met), across every zone. Requirements
+--- on the same Source (zone, NPC and coordinates) share one marker.
+--- Returns { { zone, x, y, npc, npcId, requirements = { { id, name,
+--- goalName, quantity, action } } } } in Plan order.
+function Core.mapMarkers(data, snapshot, plan)
+  local markers, byKey = {}, {}
+  for _, goal in ipairs(evaluate(data, snapshot, plan)) do
+    for _, row in ipairs(goal.requirements) do
+      if row.phase == NEEDED and not row.gated then
+        for _, source in ipairs(row.sources) do
+          if MARKER_SOURCE[source.type] and isLocated(source) then
+            local key = table.concat({ source.zone, tostring(source.npcId or source.npc), source.x, source.y }, "|")
+            local marker = byKey[key]
+            if not marker then
+              marker = { zone = source.zone, x = source.x, y = source.y, npc = source.npc, npcId = source.npcId, requirements = {} }
+              byKey[key] = marker
+              markers[#markers + 1] = marker
+            end
+            marker.requirements[#marker.requirements + 1] = {
+              id = row.requirementId,
+              name = row.name,
+              goalName = row.goalName,
+              quantity = row.quantity,
+              action = row.action,
+            }
+          end
+        end
+      end
+    end
+  end
+  return markers
+end
+
 --- Whether a Goal is reached: all its Requirements are Done.
 function Core.isGoalReached(data, snapshot, plan, goalId)
   for _, goal in ipairs(evaluate(data, snapshot, plan)) do
