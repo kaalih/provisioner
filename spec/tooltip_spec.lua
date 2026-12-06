@@ -180,6 +180,29 @@ describe("keep warning", function()
   it("never applies to an unrelated item", function()
     assert.is_false(Core.keepWarning(data(), snapshot(), {}, ROCK))
   end)
+
+  it("protects 3 of 10 eggs looted while still collecting", function()
+    assert.is_true(Core.keepWarning(data(), snapshot({ items = { [EGG] = 3 } }), {}, EGG))
+  end)
+
+  it("doesn't apply to an item only an Untracked Goal asks for", function()
+    local plan = Core.setGoalStatus({}, "egg-quest", "Untracked")
+    assert.is_false(Core.keepWarning(data(), snapshot(), plan, EGG))
+  end)
+end)
+
+describe("keep items (bag borders at a vendor)", function()
+  it("list every item with a Needed or Held Requirement", function()
+    assert.same({ [CHEESE] = true, [EGG] = true }, Core.keepItems(data(), snapshot({ items = { [EGG] = 5 } }), {}))
+  end)
+
+  it("drop an item once its Requirements are Done", function()
+    assert.same({ [CHEESE] = true }, Core.keepItems(data(), snapshot({ completedQuests = { [QUEST_B] = true } }), {}))
+  end)
+
+  it("are empty when everything is Done", function()
+    assert.same({}, Core.keepItems(data(), snapshot({ completedQuests = { [QUEST_A] = true, [QUEST_B] = true } }), {}))
+  end)
 end)
 
 describe("tooltip for the curated Cooking data", function()
