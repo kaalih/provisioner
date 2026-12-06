@@ -50,11 +50,12 @@ local function merchantItem(index)
   end
   local name, stack, available
   if C_MerchantFrame and C_MerchantFrame.GetItemInfo then
-    local info = C_MerchantFrame.GetItemInfo(index)
-    if info then
+    local ok, info = pcall(C_MerchantFrame.GetItemInfo, index)
+    if ok and type(info) == "table" then
       name, stack, available = info.name, info.stackCount, info.numAvailable
     end
-  elseif GetMerchantItemInfo then
+  end
+  if name == nil and GetMerchantItemInfo then
     local _
     name, _, _, stack, available = GetMerchantItemInfo(index)
   end
@@ -235,8 +236,19 @@ function Vendor.redrawHighlights()
 end
 
 --- Buys a match's buy calls. Only ever called from a Buy button click.
+--- BuyMerchantItem's quantity counts items on current clients but counted
+--- stacks before patch 4.1 (warcraft.wiki.gg, API BuyMerchantItem), and
+--- Forever's rule is unchecked. For an item sold in stacks, each purchase is
+--- bought with no quantity, which buys one stack under either rule.
 function Vendor.buy(match)
+  local stack = match.stack or 1
   for _, quantity in ipairs(match.calls) do
-    BuyMerchantItem(match.index, quantity)
+    if stack > 1 then
+      for _ = 1, math.floor(quantity / stack) do
+        BuyMerchantItem(match.index)
+      end
+    else
+      BuyMerchantItem(match.index, quantity)
+    end
   end
 end
