@@ -21,6 +21,7 @@ Banner.lua
 Tracker.lua
 PlanEditor.lua
 Vendor.lua
+KeepWarning.lua
 Trainer.lua
 ItemTooltip.lua
 Provisioner.lua

@@ -124,5 +124,15 @@ function Core.keepWarning(data, snapshot, plan, itemId)
   return Core.tooltipIndex(data, snapshot, plan)[itemId] ~= nil
 end
 
+--- Every item that gets the keep warning, as { [itemId] = true }: the items
+--- the bag borders mark while a vendor is open.
+function Core.keepItems(data, snapshot, plan)
+  local items = {}
+  for itemId in pairs(Core.tooltipIndex(data, snapshot, plan)) do
+    items[itemId] = true
+  end
+  return items
+end
+
 ns.Core = Core
 return Core
