@@ -22,7 +22,7 @@ How a Goal sits in the Plan: Tracked, Snoozed until a given level, or Untracked.
 _Avoid_: Hidden, disabled
 
 **Planned profession**:
-A profession the player tracks Goals for without having learned it yet, for example a crafting profession they will switch to later.
+A profession the player tracks Goals for without having learned it yet, for example a crafting profession they will switch to later. Skill requirements are not applied to its Goals, so the player can stock up before learning it.
 
 ### Requirements
 
