@@ -21,6 +21,10 @@ cp -R "$addon" "$stage/$addon"
 find "$stage/$addon" \( -name 'spec' -o -name 'specs' -o -name 'test' -o -name 'tests' \
   -o -name '*_spec.lua' -o -name '.*' \) -prune -exec rm -rf {} +
 
+# Ship the licence with the addon (GPL-3.0; the curated data comes from
+# ForeverDB, which is GPL-3.0 too).
+cp LICENSE "$stage/$addon/LICENSE.txt"
+
 # Stamp the version.
 find "$stage/$addon" -type f \( -name '*.toc' -o -name '*.lua' \) \
   -exec sed -i "s/@project-version@/${version}/g" {} +

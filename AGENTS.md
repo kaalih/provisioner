@@ -19,6 +19,7 @@ Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root, created lazil
 - The addon itself (TOC and every Lua file the client loads) lives in `Provisioner/`, never the repo root: a junction from the Forever client's `Interface\AddOns\Provisioner` points at that folder. A new Lua file must also be listed in `Provisioner/Provisioner.toc`.
 - `Provisioner/Core.lua` is the pure-Lua core (no WoW API); `Provisioner/Core*.lua` files such as `CoreVendor.lua` add more questions to `ns.Core` and load after it. It is the only test seam: tests go through its public functions with a snapshot, Plan state and small fixture data.
 - `Provisioner/Data/` holds curated data. Game ids must come from a Forever-specific source or be checked in game; say which ids still need an in-game check.
+- A data file with a Goal definition in `tools/data/goals/` is generated: edit the definition or `tools/data/confirmed.json` and run `tools/data/generate.py` (see `tools/data/README.md`), never the Lua. CI fails when they disagree.
 - The other files in `Provisioner/` are the thin game layer (snapshot builder, events, UI). They are checked by hand in game, with no WoW API fakes. Every UI change checks `InCombatLockdown()` first.
 - The TOC's interface number for Forever is 16001 (warcraft.wiki.gg TOC format page); issue #5 confirms it in game.
 
