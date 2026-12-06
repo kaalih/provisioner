@@ -11,8 +11,18 @@ Something the player aims to do later, such as reach Cooking 300, run Deadmines 
 _Avoid_: Objective, category, chain
 
 **Plan**:
-The set of Goals a character is going for. It starts from defaults based on class, faction and learned professions, and the player can change it.
+The set of Goals a character is going for. It starts from the Suggested Goals, and the player can change it.
 _Avoid_: Profile, config, objective config
+
+**Suggested Goals**:
+The Goals Provisioner proposes from a character's class, faction and learned professions. A Goal the player has not touched follows the suggestion as it changes; a Goal the player has set stays as they set it.
+
+**Goal status**:
+How a Goal sits in the Plan: Tracked, Snoozed until a given level, or Untracked.
+_Avoid_: Hidden, disabled
+
+**Planned profession**:
+A profession the player tracks Goals for without having learned it yet, for example a crafting profession they will switch to later.
 
 ### Requirements
 
@@ -42,6 +52,11 @@ _Avoid_: Where, location
 
 **Shopping list**:
 For one item, the sum of the quantities of all its Needed Requirements across every Goal in the Plan. Requirements for the same item add up; they never share.
+
+### Views
+
+**Here**:
+The Needed Requirements that have a Source in the zone the character is standing in.
 
 ### Protection
 
