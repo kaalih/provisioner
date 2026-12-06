@@ -17,17 +17,27 @@ function Snapshot.noteTurnedIn(questId)
 end
 
 -- Skill lines (professions, weapon skills, riding) by name. Headers are
--- skipped. Needs an in-game check that Forever's client still has
--- GetNumSkillLines/GetSkillLineInfo.
+-- skipped. Uses GetSkillLineInfo (Classic API) and, if the client has them,
+-- GetProfessions/GetProfessionInfo (retail API) as well; which one Forever's
+-- client has still needs an in-game check.
 local function skillLines()
   local skills = {}
-  if not GetNumSkillLines then
-    return skills
+  if GetNumSkillLines and GetSkillLineInfo then
+    for i = 1, GetNumSkillLines() do
+      local name, isHeader, _, rank, _, _, maxRank = GetSkillLineInfo(i)
+      if name and not isHeader then
+        skills[name] = { rank = rank or 0, max = maxRank or 0 }
+      end
+    end
   end
-  for i = 1, GetNumSkillLines() do
-    local name, isHeader, _, rank, _, _, maxRank = GetSkillLineInfo(i)
-    if name and not isHeader then
-      skills[name] = { rank = rank or 0, max = maxRank or 0 }
+  if GetProfessions and GetProfessionInfo then
+    for _, index in pairs({ GetProfessions() }) do
+      if index then
+        local name, _, rank, maxRank = GetProfessionInfo(index)
+        if name and not skills[name] then
+          skills[name] = { rank = rank or 0, max = maxRank or 0 }
+        end
+      end
     end
   end
   return skills

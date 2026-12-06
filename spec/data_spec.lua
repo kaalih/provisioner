@@ -12,8 +12,23 @@ describe("curated Cooking data", function()
     return s
   end
 
-  it("asks a fresh character to buy 20 Alterac Swiss in Stormwind for Cooking 300", function()
-    local tracker = Core.tracker(data, character({}), {})
+  local COOK = { skills = { Cooking = { rank = 1, max = 75 } } }
+
+  local function cook(fields)
+    local c = character(COOK)
+    for k, v in pairs(fields) do
+      c[k] = v
+    end
+    return c
+  end
+
+  it("shows nothing for Cooking 300 to a character without Cooking", function()
+    assert.are.equal(0, #Core.tracker(data, character({}), {}))
+    assert.is_nil(Core.shoppingList(data, character({ items = { [8932] = 3 } }), {})[8932])
+  end)
+
+  it("asks a fresh cook to buy 20 Alterac Swiss in Stormwind for Cooking 300", function()
+    local tracker = Core.tracker(data, cook({}), {})
     assert.are.equal(1, #tracker)
     assert.are.equal("Cooking 300", tracker[1].name)
     local row = tracker[1].requirements[1]
@@ -24,7 +39,7 @@ describe("curated Cooking data", function()
   end)
 
   it("is Held at 20 cheese and gone once Clamlette Surprise is turned in", function()
-    assert.are.equal("Held", Core.tracker(data, character({ items = { [8932] = 20 } }), {})[1].requirements[1].phase)
-    assert.are.equal(0, #Core.tracker(data, character({ completedQuests = { [6610] = true } }), {}))
+    assert.are.equal("Held", Core.tracker(data, cook({ items = { [8932] = 20 } }), {})[1].requirements[1].phase)
+    assert.are.equal(0, #Core.tracker(data, cook({ completedQuests = { [6610] = true } }), {}))
   end)
 end)
