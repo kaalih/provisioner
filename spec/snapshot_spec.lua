@@ -50,7 +50,10 @@ describe("Snapshot.readSkillLines", function()
       { skillName = "Fishing", skillRank = 1, skillMaxRank = 75 },
     })
     assert.are.equal(2, Snapshot.readSkillLines(skills, count, info))
-    assert.are.same({ Cooking = { rank = 150, max = 225 }, Fishing = { rank = 1, max = 75 } }, skills)
+    assert.are.same({
+      Cooking = { rank = 150, max = 225, kind = "secondary" },
+      Fishing = { rank = 1, max = 75, kind = "secondary" },
+    }, skills)
   end)
 
   it("returns 0 when every line is empty, so the caller falls back", function()
@@ -76,7 +79,7 @@ describe("Snapshot.readSkillLines", function()
     end)
     assert.are.equal(1, added)
     assert.are.equal(2, calls)
-    assert.are.same({ rank = 10, max = 75 }, skills.Cooking)
+    assert.are.same({ rank = 10, max = 75, kind = "secondary" }, skills.Cooking)
   end)
 
   it("keeps a line already read by an earlier source", function()
@@ -84,5 +87,108 @@ describe("Snapshot.readSkillLines", function()
     local count, info = lines({ { multi = { "Cooking", false, true, 1, 0, 0, 1 } } })
     assert.are.equal(0, Snapshot.readSkillLines(skills, count, info))
     assert.are.same({ rank = 5, max = 75 }, skills.Cooking)
+  end)
+end)
+
+describe("Snapshot.skillKind", function()
+  it("decides by skill line id first", function()
+    assert.are.equal("profession", Snapshot.skillKind("Whatever", 171))
+    assert.are.equal("secondary", Snapshot.skillKind("Cooking", 185))
+    assert.are.equal("riding", Snapshot.skillKind("Riding", 762))
+    assert.are.equal("weapon", Snapshot.skillKind("Axes", 44))
+  end)
+
+  it("drops an unknown id unless the other checks keep it", function()
+    assert.is_nil(Snapshot.skillKind("Affliction", 355))
+    assert.is_nil(Snapshot.skillKind("Cloth", 415))
+    assert.are.equal("secondary", Snapshot.skillKind("Cooking", 3))
+  end)
+
+  it("decides by category when there is no id", function()
+    assert.are.equal("profession", Snapshot.skillKind("Mining", nil, 11))
+    assert.are.equal("secondary", Snapshot.skillKind("First Aid", nil, 9))
+    assert.is_nil(Snapshot.skillKind("Affliction", nil, 7))
+    assert.is_nil(Snapshot.skillKind("Cloth", nil, 8))
+    assert.is_nil(Snapshot.skillKind("Language: Orcish", nil, 10))
+  end)
+
+  it("keeps a weapon category line only if the Weapon skills Goal trains it", function()
+    assert.are.equal("weapon", Snapshot.skillKind("Staves", nil, 6))
+    assert.is_nil(Snapshot.skillKind("Defense", nil, 6))
+    assert.is_nil(Snapshot.skillKind("Unarmed", nil, 6))
+  end)
+
+  it("keeps an abandonable line as a profession", function()
+    assert.are.equal("profession", Snapshot.skillKind("Herbalism", nil, nil, 1))
+    assert.are.equal("profession", Snapshot.skillKind("Some New Craft", nil, nil, true))
+  end)
+
+  it("falls back to the English name", function()
+    assert.are.equal("profession", Snapshot.skillKind("Tailoring"))
+    assert.are.equal("secondary", Snapshot.skillKind("Fishing"))
+    assert.are.equal("weapon", Snapshot.skillKind("One-Handed Swords"))
+    assert.are.equal("weapon", Snapshot.skillKind("Swords"))
+    assert.is_nil(Snapshot.skillKind("Affliction"))
+    assert.is_nil(Snapshot.skillKind("Cloth"))
+    assert.is_nil(Snapshot.skillKind("Defense"))
+  end)
+end)
+
+describe("Snapshot.readSkillLines filtering", function()
+  -- A warlock's skill frame on the Classic API: headers, class and talent
+  -- lines, professions, weapons, armor and languages.
+  local warlock = {
+    { multi = { "Class Skills", true } },
+    { multi = { "Affliction", false, nil, 1, 0, 0, 1 } },
+    { multi = { "Demonology", false, nil, 1, 0, 0, 1 } },
+    { multi = { "Professions", true } },
+    { multi = { "Tailoring", false, nil, 120, 0, 0, 150, 1 } },
+    { multi = { "Enchanting", false, nil, 80, 0, 0, 150, 1 } },
+    { multi = { "Secondary Skills", true } },
+    { multi = { "Cooking", false, nil, 40, 0, 0, 75, nil } },
+    { multi = { "Weapon Skills", true } },
+    { multi = { "Daggers", false, nil, 60, 0, 0, 100, nil } },
+    { multi = { "Defense", false, nil, 100, 0, 0, 100, nil } },
+    { multi = { "Unarmed", false, nil, 1, 0, 0, 100, nil } },
+    { multi = { "Armor Proficiencies", true } },
+    { multi = { "Cloth", false, nil, 1, 0, 0, 1, nil } },
+    { multi = { "Languages", true } },
+    { multi = { "Language: Common", false, nil, 300, 0, 0, 300, nil } },
+  }
+
+  it("keeps only professions, trained weapons and riding on the Classic API", function()
+    local skills = {}
+    local count, info = lines(warlock)
+    assert.are.equal(4, Snapshot.readSkillLines(skills, count, info))
+    assert.are.same({
+      Tailoring = { rank = 120, max = 150, kind = "profession" },
+      Enchanting = { rank = 80, max = 150, kind = "profession" },
+      Cooking = { rank = 40, max = 75, kind = "secondary" },
+      Daggers = { rank = 60, max = 100, kind = "weapon" },
+    }, skills)
+  end)
+
+  it("filters C_SkillInfo tables by id and category", function()
+    local skills = {}
+    local count, info = lines({
+      { skillLineName = "Affliction", skillLineID = 355, skillLineCategory = 7, skillLineRank = 1, skillLineMaxRank = 1 },
+      { skillLineName = "Cloth", skillLineID = 415, skillLineCategory = 8, skillLineRank = 1, skillLineMaxRank = 1 },
+      { skillLineName = "Mining", skillLineID = 186, skillLineCategory = 11, skillLineRank = 30, skillLineMaxRank = 75 },
+      { skillLineName = "Riding", skillLineID = 762, skillLineRank = 75, skillLineMaxRank = 75 },
+      { skillLineName = "Fishing", categoryID = 9, skillLineRank = 5, skillLineMaxRank = 75 },
+    })
+    assert.are.equal(3, Snapshot.readSkillLines(skills, count, info))
+    assert.are.same({
+      Mining = { rank = 30, max = 75, kind = "profession" },
+      Riding = { rank = 75, max = 75, kind = "riding" },
+      Fishing = { rank = 5, max = 75, kind = "secondary" },
+    }, skills)
+  end)
+
+  it("returns 0 when nothing is kept, so the caller tries the next source", function()
+    local skills = {}
+    local count, info = lines({ { multi = { "Affliction", false, nil, 1, 0, 0, 1 } } })
+    assert.are.equal(0, Snapshot.readSkillLines(skills, count, info))
+    assert.are.same({}, skills)
   end)
 end)

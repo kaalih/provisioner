@@ -8,7 +8,7 @@
 --     completedQuests = { [questId] = true }, questLog = { [questId] = true },
 --     items = { [itemId] = count },          -- bags
 --     bank = { [itemId] = count },           -- cached on the last bank visit
---     skills = { [skillName] = { rank = 150, max = 225 } }, -- professions, weapon skills, riding
+--     skills = { [skillName] = { rank = 150, max = 225, kind = "secondary" } }, -- professions, weapon skills, riding only
 --     spells = { [spellId] = true } }        -- known spells and trainings
 --
 -- Plan state shape (per-character SavedVariables):
