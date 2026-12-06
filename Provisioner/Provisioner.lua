@@ -3,8 +3,8 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer =
-  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer
+local Core, Snapshot, Tracker, PlanEditor, Banner, MapMarkers, Vendor, Trainer, ItemTooltip =
+  ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor, ns.Banner, ns.MapMarkers, ns.Vendor, ns.Trainer, ns.ItemTooltip
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -102,6 +102,8 @@ end
 -- suggestion, so learning or dropping a profession and levelling up (waking a
 -- Snoozed Goal) update the Plan through this refresh with no editor open.
 local function refresh()
+  -- Every change that reaches refresh can change what a tooltip says.
+  ItemTooltip.invalidate()
   if InCombatLockdown() then
     pendingRefresh = true
     return
@@ -281,6 +283,11 @@ events:SetScript("OnEvent", function(_, event, arg1)
     if arg1 == addonName then
       settings()
       charDB()
+      ItemTooltip.settings()
+      ItemTooltip.setup(function()
+        local db = charDB()
+        return Core.tooltipIndex(data, Snapshot.build(watched, db.bank), db.plan)
+      end)
       local problems = ns.DataCheck.check(data)
       if #problems > 0 then
         print("|cffff4040Provisioner:|r curated data has " .. #problems .. " problem(s); first: " .. problems[1])
@@ -367,6 +374,11 @@ SlashCmdList.PROVISIONER = function(msg)
     db.mapMarkers = not db.mapMarkers
     print("|cffffd100Provisioner:|r map markers " .. (db.mapMarkers and "on" or "off") .. ".")
     refresh()
+    return
+  end
+  local tooltipArg = msg and msg:lower():match("^%s*tooltips?%s*(%a*)%s*$")
+  if tooltipArg then
+    ItemTooltip.command(tooltipArg)
     return
   end
   if msg and msg:lower():match("^%s*skills%s*$") then
