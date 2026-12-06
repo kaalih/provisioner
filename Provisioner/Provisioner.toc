@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Provisioner
+## Notes: Tells you what to buy, pick up or train where you stand, because something later in your leveling needs it.
+## Author: kaalih
+## Version: 0.1.0
+## SavedVariables: ProvisionerDB
+## SavedVariablesPerCharacter: ProvisionerCharDB
+
+Core.lua
+Data\Cooking.lua
+Snapshot.lua
+Tracker.lua
+Provisioner.lua
