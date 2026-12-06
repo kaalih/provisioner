@@ -74,6 +74,18 @@ python3 tools/data/generate.py --check           # what CI runs: snapshot in, no
 python3 -m unittest discover -s tools/data/tests
 ```
 
+## On a Forever patch
+
+`.github/workflows/data-check.yml` runs `patch_check.py` every day at 08:37
+UTC (or by hand from the Actions tab). It downloads the newest ForeverDB,
+reads the newest Forever build from wago.tools (`client-build.txt` holds the
+last one seen), regenerates, and opens or updates a `data-check/update` pull
+request when anything changed. On a new client build the PR lists the
+confirmations recorded on an older build, so they can be re-recorded.
+
+The repository setting "Allow GitHub Actions to create and approve pull
+requests" (Settings > Actions > General) must be on for it to open the PR.
+
 ## Licence
 
 ForeverDB ([foreverfraddons/forever-db](https://github.com/foreverfraddons/forever-db))
