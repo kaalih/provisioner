@@ -90,11 +90,49 @@ local function skillLines()
   return skills
 end
 
+-- The level from PLAYER_LEVEL_UP: UnitLevel can still give the old level
+-- while that event is handled, so Snoozed Goals and level gates would wake
+-- one refresh late.
+local notedLevel = 0
+
+function Snapshot.noteLevel(level)
+  level = tonumber(level)
+  if level and level > notedLevel then
+    notedLevel = level
+  end
+end
+
+-- Item and quest reads use the C_ namespaces where the client has them, else
+-- the older globals of the same meaning.
+local function itemCount(itemId, includeBank)
+  if C_Item and C_Item.GetItemCount then
+    return C_Item.GetItemCount(itemId, includeBank) or 0
+  end
+  return GetItemCount and GetItemCount(itemId, includeBank) or 0
+end
+
+local function questFlaggedCompleted(questId)
+  if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+    return C_QuestLog.IsQuestFlaggedCompleted(questId)
+  end
+  return IsQuestFlaggedCompleted and IsQuestFlaggedCompleted(questId) or false
+end
+
+local function questInLog(questId)
+  local index
+  if C_QuestLog and C_QuestLog.GetLogIndexForQuestID then
+    index = C_QuestLog.GetLogIndexForQuestID(questId)
+  elseif GetQuestLogIndexByID then
+    index = GetQuestLogIndexByID(questId)
+  end
+  return index ~= nil and index > 0
+end
+
 local function spellKnown(spellId)
   if IsPlayerSpell then
     return IsPlayerSpell(spellId)
   end
-  return IsSpellKnown(spellId)
+  return IsSpellKnown and IsSpellKnown(spellId) or false
 end
 
 --- Bank counts of the watched items, read while the bank is open: the count
@@ -102,8 +140,8 @@ end
 function Snapshot.bankCounts(watched)
   local bank = {}
   for itemId in pairs(watched.items) do
-    local total = C_Item.GetItemCount(itemId, true) or 0
-    local bags = C_Item.GetItemCount(itemId, false) or 0
+    local total = itemCount(itemId, true)
+    local bags = itemCount(itemId, false)
     if total > bags then
       bank[itemId] = total - bags
     end
@@ -120,7 +158,7 @@ function Snapshot.build(watched, bankCache)
     class = class,
     race = race,
     faction = UnitFactionGroup("player"),
-    level = UnitLevel("player"),
+    level = math.max(UnitLevel("player") or 0, notedLevel),
     zone = GetRealZoneText(),
     completedQuests = {},
     questLog = {},
@@ -130,17 +168,16 @@ function Snapshot.build(watched, bankCache)
     spells = {},
   }
   for questId in pairs(watched.quests) do
-    if turnedIn[questId] or C_QuestLog.IsQuestFlaggedCompleted(questId) then
+    if turnedIn[questId] or questFlaggedCompleted(questId) then
       snapshot.completedQuests[questId] = true
     end
-    local logIndex = C_QuestLog.GetLogIndexForQuestID(questId)
-    if logIndex and logIndex > 0 then
+    if questInLog(questId) then
       snapshot.questLog[questId] = true
     end
   end
   for itemId in pairs(watched.items) do
     -- Bags only; the bank comes from the cache.
-    snapshot.items[itemId] = C_Item.GetItemCount(itemId, false) or 0
+    snapshot.items[itemId] = itemCount(itemId, false)
   end
   for spellId in pairs(watched.spells) do
     if spellKnown(spellId) then

@@ -398,6 +398,9 @@ events:SetScript("OnEvent", function(_, event, arg1)
       refreshBankCache()
     end
     debouncedRefresh()
+  elseif event == "PLAYER_LEVEL_UP" then
+    Snapshot.noteLevel(arg1)
+    refresh()
   elseif event == "QUEST_TURNED_IN" then
     Snapshot.noteTurnedIn(arg1)
     refresh()
