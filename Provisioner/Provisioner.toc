@@ -13,6 +13,7 @@ Data\Data.lua
 Data\Cooking.lua
 Snapshot.lua
 Waypoint.lua
+MapMarkers.lua
 Banner.lua
 Tracker.lua
 PlanEditor.lua
