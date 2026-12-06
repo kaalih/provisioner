@@ -70,3 +70,40 @@ describe("the real curated data", function()
     assert.are.same({}, ns.DataCheck.check(ns.Data))
   end)
 end)
+
+describe("curated Dungeons data", function()
+  local ns = helper.load("Provisioner/Core.lua", "Provisioner/Data/Data.lua", "Provisioner/Data/Dungeons.lua")
+  local Core, data = ns.Core, ns.Data
+
+  local function character(faction, level)
+    return { class = "WARRIOR", faction = faction, level = level, completedQuests = {}, questLog = {}, items = {} }
+  end
+
+  local function goalNamed(tracker, name)
+    for _, goal in ipairs(tracker) do
+      if goal.name == name then
+        return goal
+      end
+    end
+  end
+
+  it("shows a level 15 Alliance character the Deadmines quests in Stormwind and Westfall", function()
+    local goal = goalNamed(Core.tracker(data, character("Alliance", 15), {}), "The Deadmines")
+    assert.is_not_nil(goal)
+    local zones = {}
+    for _, row in ipairs(goal.requirements) do
+      zones[row.sources[1].zone] = true
+    end
+    assert.is_true(zones["Stormwind City"])
+    assert.is_true(zones["Westfall"])
+  end)
+
+  it("suggests dungeon Goals by faction only", function()
+    assert.is_nil(goalNamed(Core.tracker(data, character("Horde", 15), {}), "The Deadmines"))
+    assert.is_not_nil(goalNamed(Core.tracker(data, character("Horde", 15), {}), "Wailing Caverns"))
+  end)
+
+  it("hides a quest until the character reaches its level", function()
+    assert.is_nil(goalNamed(Core.tracker(data, character("Alliance", 10), {}), "Gnomeregan"))
+  end)
+end)
