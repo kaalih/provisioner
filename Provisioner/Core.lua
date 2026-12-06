@@ -29,6 +29,10 @@
 --   training { trainingName, doneWhen = { spellKnown = id } or
 --              { skill = name, max = n } (skill line known, with a maximum of
 --              at least n when given) }: Done once known.
+--   Every Requirement has Sources: { type = "vendor" | "trainer" | "questgiver",
+--   zone, faction = "Alliance" | "Horde" | "Neutral", npc, npcId, x, y } or
+--   { type = "drop", note }. Rows list only the Sources the character's
+--   faction can use.
 --   Quest pickups and trainings are never Held. A Requirement marked done by
 --   the player is Done.
 --
@@ -147,8 +151,20 @@ local function heldCount(snapshot, itemId)
   return ((snapshot.items or {})[itemId] or 0) + ((snapshot.bank or {})[itemId] or 0)
 end
 
-local function hasVendorSource(req)
+-- The Sources the character can use: drops, neutral NPCs and NPCs of the
+-- character's faction.
+local function sourcesFor(req, snapshot)
+  local result = {}
   for _, source in ipairs(req.sources or {}) do
+    if source.faction == nil or source.faction == "Neutral" or source.faction == snapshot.faction then
+      result[#result + 1] = source
+    end
+  end
+  return result
+end
+
+local function hasVendorSource(sources)
+  for _, source in ipairs(sources) do
     if source.type == "vendor" then
       return true
     end
@@ -156,9 +172,9 @@ local function hasVendorSource(req)
   return false
 end
 
-local function actionFor(req)
+local function actionFor(req, sources)
   if req.kind == "item" then
-    if hasVendorSource(req) then
+    if hasVendorSource(sources) then
       return "Buy"
     end
     return "Get"
@@ -261,19 +277,20 @@ local function evaluate(data, snapshot, plan)
     local rows = {}
     local reached = true
     for _, req in ipairs(goal.requirements or {}) do
+      local sources = sourcesFor(req, snapshot)
       local row = {
         requirementId = req.id,
         goalId = goal.id,
         goalName = goal.name,
         kind = req.kind,
-        action = actionFor(req),
+        action = actionFor(req, sources),
         name = nameFor(req),
         item = req.item,
         itemName = req.itemName,
         quest = req.quest,
         quantity = req.quantity,
         purpose = req.purpose,
-        sources = req.sources or {},
+        sources = sources,
       }
       if isDone(req, snapshot, plan) then
         row.phase = DONE

@@ -1,14 +1,12 @@
 -- Curated data: Cooking Goals.
 --
 -- Ids come from Forever-specific sources (Warcraft Tavern's WoW Forever cooking
--- guide) and Classic databases, and are pending Daniel's in-game check. The
--- client version stamp and data check arrive with the data format ticket.
+-- guide). Daniel checked the Goal in game on 2026-12-06 (the cheese showed for
+-- his cooks and was Done on his main, who had turned the quest in).
 
 local _, ns = ...
-ns = ns or {}
-ns.Data = ns.Data or { goals = {} }
 
-local goals = ns.Data.goals
+local goals = {}
 
 goals[#goals + 1] = {
   id = "cooking-300",
@@ -29,10 +27,14 @@ goals[#goals + 1] = {
       -- (#8) will lift this gate for characters who haven't learned it yet.
       gates = { profession = { name = "Cooking" } },
       sources = {
-        { type = "vendor", zone = "Stormwind City", npc = "Elaine Trias", npcId = 483 },
+        { type = "vendor", zone = "Stormwind City", faction = "Alliance", npc = "Elaine Trias", npcId = 483 },
       },
     },
   },
 }
 
-return ns.Data
+ns.Data.addSet({
+  name = "Cooking",
+  clientVersion = "1.60.1",
+  goals = goals,
+})
