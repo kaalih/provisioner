@@ -12,7 +12,14 @@
 --     spells = { [spellId] = true } }        -- known spells and trainings
 --
 -- Plan state shape (per-character SavedVariables):
---   { markedDone = { [requirementId] = true } }
+--   { goals = { [goalId] = { status = "Tracked" | "Snoozed" | "Untracked", level = 30 } },
+--     markedDone = { [requirementId] = true } }
+-- Only Goals the player set are in plan.goals; every other Goal follows the
+-- Suggested Goals as the character changes.
+--
+-- Goal shape: { id, name, group, suggestWhen = { class, faction, profession },
+--   requirements }. A Goal is suggested when every suggestWhen field is met
+--   (class: one or a list; profession: a learned skill line by name).
 --
 -- Requirement kinds and their Done rules:
 --   item     { item, itemName, quantity, doneWhen = { questTurnedIn = id } }
@@ -166,10 +173,64 @@ local function nameFor(req)
   return nil
 end
 
--- Goals in Plan order. For the tracer bullet every Goal in the data is
--- Tracked; Plan editing and Suggested Goals come in later tickets.
-local function trackedGoals(data)
-  return data.goals or {}
+local TRACKED, SNOOZED, UNTRACKED = "Tracked", "Snoozed", "Untracked"
+Core.TRACKED, Core.SNOOZED, Core.UNTRACKED = TRACKED, SNOOZED, UNTRACKED
+
+Core.GROUPS = { "Professions", "Class", "Dungeons", "Riding", "Weapon skills" }
+
+local function isSuggested(goal, snapshot)
+  local when = goal.suggestWhen
+  if not when then
+    return true
+  end
+  if when.class and not oneOf(snapshot.class, when.class) then
+    return false
+  end
+  if when.faction and snapshot.faction ~= when.faction then
+    return false
+  end
+  if when.profession and not skillLine(snapshot, when.profession) then
+    return false
+  end
+  return true
+end
+
+-- A Goal's Plan entry: its status, whether it is suggested, whether the
+-- player set it, and whether it is Tracked right now (a Snoozed Goal is
+-- Tracked from its level on).
+local function planEntry(goal, snapshot, plan)
+  local suggested = isSuggested(goal, snapshot)
+  local set = ((plan or {}).goals or {})[goal.id]
+  local status, level
+  if set then
+    status, level = set.status, set.level
+  else
+    status = suggested and TRACKED or UNTRACKED
+  end
+  local tracked = status == TRACKED or (status == SNOOZED and (snapshot.level or 0) >= (level or 0))
+  local suggestedStatus = suggested and TRACKED or UNTRACKED
+  return {
+    id = goal.id,
+    name = goal.name,
+    group = goal.group,
+    status = status,
+    snoozeLevel = status == SNOOZED and level or nil,
+    suggested = suggested,
+    set = set ~= nil,
+    changed = set ~= nil and status ~= suggestedStatus,
+    tracked = tracked,
+  }
+end
+
+-- Tracked Goals in data order.
+local function trackedGoals(data, snapshot, plan)
+  local result = {}
+  for _, goal in ipairs(data.goals or {}) do
+    if planEntry(goal, snapshot, plan).tracked then
+      result[#result + 1] = goal
+    end
+  end
+  return result
 end
 
 -- Evaluates every Requirement of every Tracked Goal, filling held items in a
@@ -180,7 +241,7 @@ end
 local function evaluate(data, snapshot, plan)
   local remaining = {}
   local goals = {}
-  for _, goal in ipairs(trackedGoals(data)) do
+  for _, goal in ipairs(trackedGoals(data, snapshot, plan)) do
     local rows = {}
     local reached = true
     for _, req in ipairs(goal.requirements or {}) do
@@ -265,7 +326,7 @@ end
 --- Returns { [itemId] = { item, itemName, total, held, missing } }.
 function Core.shoppingList(data, snapshot, plan)
   local list = {}
-  for _, goal in ipairs(trackedGoals(data)) do
+  for _, goal in ipairs(trackedGoals(data, snapshot, plan)) do
     for _, req in ipairs(goal.requirements or {}) do
       if req.kind == "item" and not isDone(req, snapshot, plan) and gatesMet(req, snapshot) then
         local entry = list[req.item]
@@ -281,6 +342,47 @@ function Core.shoppingList(data, snapshot, plan)
     entry.missing = math.max(0, entry.total - entry.held)
   end
   return list
+end
+
+--- The effective Plan: every Goal in the data, in data order, with
+--- { id, name, group, status, snoozeLevel, suggested, set, changed, tracked }.
+--- changed is true when the player set a status other than the suggestion's.
+function Core.plan(data, snapshot, plan)
+  local result = {}
+  for _, goal in ipairs(data.goals or {}) do
+    result[#result + 1] = planEntry(goal, snapshot, plan)
+  end
+  return result
+end
+
+local function copyPlan(plan)
+  local new = {}
+  for k, v in pairs(plan or {}) do
+    new[k] = v
+  end
+  new.goals = {}
+  for id, v in pairs((plan or {}).goals or {}) do
+    new.goals[id] = v
+  end
+  return new
+end
+
+--- Sets a Goal's status. level is required for Snoozed (the level it wakes
+--- at). Returns the new Plan state; the one passed in is not changed.
+function Core.setGoalStatus(plan, goalId, status, level)
+  assert(status == TRACKED or status == SNOOZED or status == UNTRACKED, "unknown Goal status")
+  assert(status ~= SNOOZED or type(level) == "number", "Snoozed needs a level")
+  local new = copyPlan(plan)
+  new.goals[goalId] = { status = status, level = status == SNOOZED and level or nil }
+  return new
+end
+
+--- Clears every Goal the player set, so all Goals follow the suggestion
+--- again. Marked-done Requirements are kept. Returns the new Plan state.
+function Core.resetToSuggested(plan)
+  local new = copyPlan(plan)
+  new.goals = {}
+  return new
 end
 
 --- Marks a Requirement done by hand. Returns the new Plan state; the one

@@ -14,6 +14,7 @@ goals[#goals + 1] = {
   id = "cooking-300",
   name = "Cooking 300",
   group = "Professions",
+  suggestWhen = { profession = "Cooking" },
   requirements = {
     {
       id = "cooking-300-alterac-swiss",

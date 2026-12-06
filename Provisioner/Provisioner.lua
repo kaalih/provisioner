@@ -3,7 +3,7 @@
 
 local addonName, ns = ...
 
-local Core, Snapshot, Tracker = ns.Core, ns.Snapshot, ns.Tracker
+local Core, Snapshot, Tracker, PlanEditor = ns.Core, ns.Snapshot, ns.Tracker, ns.PlanEditor
 local data = ns.Data
 local watched = Core.watched(data)
 
@@ -17,6 +17,7 @@ local function charDB()
   local db = ProvisionerCharDB
   db.plan = db.plan or {}
   db.plan.markedDone = db.plan.markedDone or {}
+  db.plan.goals = db.plan.goals or {}
   db.collapsed = db.collapsed or {}
   db.bank = db.bank or {}
   return db
@@ -27,8 +28,16 @@ local function trackerAnswer()
   return Core.tracker(data, Snapshot.build(watched, db.bank), db.plan), db.collapsed
 end
 
+local function planAnswer()
+  local db = charDB()
+  return Core.plan(data, Snapshot.build(watched, db.bank), db.plan), Core.GROUPS
+end
+
+-- Redraws whichever windows are open. Goals the player never set follow the
+-- suggestion, so learning or dropping a profession and levelling up (waking a
+-- Snoozed Goal) update the Plan through this refresh with no editor open.
 local function refresh()
-  if not Tracker.isShown() then
+  if not Tracker.isShown() and not PlanEditor.isShown() then
     return
   end
   if InCombatLockdown() then
@@ -36,7 +45,38 @@ local function refresh()
     return
   end
   pendingRefresh = false
-  Tracker.render(trackerAnswer())
+  if Tracker.isShown() then
+    Tracker.render(trackerAnswer())
+  end
+  if PlanEditor.isShown() then
+    PlanEditor.render(planAnswer())
+  end
+end
+
+local function openPlanEditor()
+  if InCombatLockdown() then
+    print("|cffffd100Provisioner:|r the Plan editor opens after combat.")
+    return
+  end
+  PlanEditor.render(planAnswer())
+end
+
+function ns.setGoalStatus(goalId, status, level)
+  if InCombatLockdown() then
+    return
+  end
+  local db = charDB()
+  db.plan = Core.setGoalStatus(db.plan, goalId, status, level)
+  refresh()
+end
+
+function ns.resetPlan()
+  if InCombatLockdown() then
+    return
+  end
+  local db = charDB()
+  db.plan = Core.resetToSuggested(db.plan)
+  refresh()
 end
 
 local function open()
@@ -142,6 +182,16 @@ end)
 SLASH_PROVISIONER1 = "/prov"
 SLASH_PROVISIONER2 = "/provisioner"
 SlashCmdList.PROVISIONER = function(msg)
+  if msg and msg:lower():match("^%s*plan%s*$") then
+    if PlanEditor.isShown() then
+      if not InCombatLockdown() then
+        PlanEditor.hide()
+      end
+    else
+      openPlanEditor()
+    end
+    return
+  end
   if msg and msg:lower():match("^%s*undone%s*$") then
     charDB().plan.markedDone = {}
     print("|cffffd100Provisioner:|r cleared every Requirement you marked done.")
