@@ -10,6 +10,7 @@
 Core.lua
 CoreVendor.lua
 CoreTrainer.lua
+CoreTooltip.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
@@ -21,4 +22,5 @@ Tracker.lua
 PlanEditor.lua
 Vendor.lua
 Trainer.lua
+ItemTooltip.lua
 Provisioner.lua
