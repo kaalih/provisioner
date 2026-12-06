@@ -10,4 +10,5 @@ Core.lua
 Data\Cooking.lua
 Snapshot.lua
 Tracker.lua
+PlanEditor.lua
 Provisioner.lua
