@@ -6,8 +6,10 @@
 -- Shape choices:
 --   * A class ability that a quest chain grants is a training Requirement,
 --     Done by the spell it teaches (spellKnown). Its Sources are the quest
---     givers that start the chain. This works for every race, even where
---     each race has its own quest (no race gate exists yet).
+--     givers that start the chain. Where each race has its own quest and
+--     the spell is the same, Done-by-spell works for every race; where it
+--     differs (priest racials, shaman totem givers) the Requirement or Goal
+--     carries a race gate (UnitRace's file token).
 --   * A chain with one clean start for the faction also gets a quest pickup
 --     Requirement, so the quest giver line shows on that NPC.
 --   * Items a chain consumes are item Requirements, Done when the quest that
@@ -259,7 +261,7 @@ goals[#goals + 1] = {
       sources = {
         questgiver("Stormwind City", "Alliance", "Duthorian Rall"),
         -- [F] Horde chain runs around Tirisfal Glades; giver not confirmed.
-        questgiver("Tirisfal Glades", "Horde", "Danitha Morr"),
+        questgiver("Tirisfal Glades", "Horde", "Danitha Morr", 22.1, 44.7),
       },
     },
   },
@@ -280,18 +282,24 @@ goals[#goals + 1] = {
       gates = { class = PALADIN, minLevel = 40 },
       sources = {
         questgiver("Stormwind City", "Alliance", "Duthorian Rall"),
-        -- [F] warcraft.wiki.gg: A Paladin's Steed, Danitha Morr (Bandarion Keep).
-        questgiver("Tirisfal Glades", "Horde", "Danitha Morr"),
+        -- [F] warcraft.wiki.gg: A Paladin's Steed, Danitha Morr (Bandarion Keep,
+        -- 22.1, 44.7 on the Danitha Morr page, Wowhead npc 246378).
+        questgiver("Tirisfal Glades", "Horde", "Danitha Morr", 22.1, 44.7),
       },
     },
   },
 }
 
 -- Charger: the Alliance chain (Classic quest ids) and the Forsaken chain
--- (Forever, own quest ids we don't have yet) take the same materials. Only
--- the Alliance item Requirements are drafted: an item Requirement needs the
--- turn-in quest id for its Done condition.
+-- (Forever quest ids) take the same materials, so each item has one
+-- Requirement per faction with that faction's turn-in quest.
+-- Forsaken chain [F]: Destructoid's Forever guide (materials, givers) and
+-- forever.warcraftdb.com quest titles: 97179 Collection of Goods (Ott,
+-- Tarren Mill), 97182 An Offering of Vengeance (the 20 biscuits, horse feed
+-- from Nathanos Blightcaller), 97184 The Divination Scryer, 97185 Justice and
+-- Retribution. Which quest takes which item is [C], read from Destructoid.
 local ALLIANCE_PALADIN = { class = PALADIN, faction = "Alliance" }
+local HORDE_PALADIN = { class = PALADIN, faction = "Horde" }
 
 goals[#goals + 1] = {
   id = "class-paladin-charger",
@@ -402,6 +410,86 @@ goals[#goals + 1] = {
       purpose = "The Divination Scryer, Charger chain",
       doneWhen = { questTurnedIn = 7646 }, -- [C] The Divination Scryer
       gates = ALLIANCE_PALADIN,
+      sources = { drop("High-level elites, or the Auction House") },
+    },
+    {
+      id = "class-paladin-charger-runecloth-horde",
+      kind = "item",
+      item = 14047, -- [C] Runecloth
+      itemName = "Runecloth",
+      quantity = 40,
+      purpose = "Collection of Goods (Ott, Tarren Mill), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97179 }, -- [F] Collection of Goods
+      gates = HORDE_PALADIN,
+      sources = { drop("Humanoids level 50+, or the Auction House") },
+    },
+    {
+      id = "class-paladin-charger-arcanite-bar-horde",
+      kind = "item",
+      item = 12360, -- [C] Arcanite Bar
+      itemName = "Arcanite Bar",
+      quantity = 6,
+      purpose = "Collection of Goods (Ott, Tarren Mill), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97179 }, -- [F] Collection of Goods
+      gates = HORDE_PALADIN,
+      sources = { drop("Alchemy transmute, or the Auction House") },
+    },
+    {
+      id = "class-paladin-charger-arthas-tears-horde",
+      kind = "item",
+      item = 8836, -- [C] Arthas' Tears
+      itemName = "Arthas' Tears",
+      quantity = 10,
+      purpose = "Collection of Goods (Ott, Tarren Mill), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97179 }, -- [F] Collection of Goods
+      gates = HORDE_PALADIN,
+      sources = { drop("Herbalism in the Plaguelands and Felwood, or the Auction House") },
+    },
+    {
+      id = "class-paladin-charger-holy-water-horde",
+      kind = "item",
+      item = 13180, -- [C] Stratholme Holy Water
+      itemName = "Stratholme Holy Water",
+      quantity = 5,
+      purpose = "Collection of Goods (Ott, Tarren Mill), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97179 }, -- [F] Collection of Goods
+      gates = HORDE_PALADIN,
+      sources = { drop("Supply crates in Stratholme") },
+    },
+    {
+      id = "class-paladin-charger-manna-biscuit-horde",
+      kind = "item",
+      item = 13724, -- [C] Enriched Manna Biscuit
+      itemName = "Enriched Manna Biscuit",
+      quantity = 20,
+      purpose = "An Offering of Vengeance (horse feed from Nathanos Blightcaller), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97182 }, -- [F] An Offering of Vengeance
+      gates = HORDE_PALADIN,
+      sources = {
+        -- [C] Argent Dawn quartermaster, Friendly reputation.
+        { type = "vendor", zone = "Eastern Plaguelands", faction = "Neutral", npc = "Quartermaster Miranda Breechlock" },
+      },
+    },
+    {
+      id = "class-paladin-charger-azerothian-diamond-horde",
+      kind = "item",
+      item = 12800, -- [C] Azerothian Diamond
+      itemName = "Azerothian Diamond",
+      quantity = 1,
+      purpose = "The Divination Scryer (Danitha Morr), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97184 }, -- [F] The Divination Scryer
+      gates = HORDE_PALADIN,
+      sources = { drop("Mining thorium veins, or the Auction House") },
+    },
+    {
+      id = "class-paladin-charger-pristine-black-diamond-horde",
+      kind = "item",
+      item = 18335, -- [C] Pristine Black Diamond
+      itemName = "Pristine Black Diamond",
+      quantity = 1,
+      purpose = "The Divination Scryer (Danitha Morr), Forsaken Charger chain",
+      doneWhen = { questTurnedIn = 97184 }, -- [F] The Divination Scryer
+      gates = HORDE_PALADIN,
       sources = { drop("High-level elites, or the Auction House") },
     },
     {
@@ -597,6 +685,186 @@ goals[#goals + 1] = {
         questgiver("Teldrassil", "Alliance", "Dazalar"),
         questgiver("Durotar", "Horde", "Thotar"),
         questgiver("Mulgore", "Horde", "Yaw Sharpmane"),
+      },
+    },
+  },
+}
+
+---------------------------------------------------------------------------
+-- Priest racial spells (race-gated; issue #36)
+---------------------------------------------------------------------------
+
+-- [F] In Forever every priest racial spell comes from a quest, one at level
+-- 10 and one at level 20 (warcraft.wiki.gg Priest abilities (Forever);
+-- Blizzard Watch's Forever priest racials list). Spell ids are [F] from
+-- Warcraft Tavern's Forever racial abilities page. Fear Ward and Devouring
+-- Plague are no longer racial.
+-- The quests come in one version per capital (warcraft.wiki.gg lists e.g.
+-- Desperate Prayer in Stormwind, Ironforge, Darnassus, Goldshire, Kharanos,
+-- Dolanaar), so the Sources are the priest trainers of each faction's
+-- capitals, without NPC names. Quest ids and givers are unknown.
+-- Race tokens are UnitRace's second return: [C], check in game.
+
+local PRIEST = "PRIEST"
+
+local allianceCapitals = {
+  questgiver("Stormwind City", "Alliance", "a priest trainer"),
+  questgiver("Ironforge", "Alliance", "a priest trainer"),
+  questgiver("Darnassus", "Alliance", "a priest trainer"),
+}
+
+local hordeCapitals = {
+  questgiver("Orgrimmar", "Horde", "a priest trainer"),
+  questgiver("Undercity", "Horde", "a priest trainer"),
+  questgiver("Thunder Bluff", "Horde", "a priest trainer"),
+}
+
+local function priestRacials(race, raceName, capitals, ten, twenty)
+  local reqs = {}
+  for _, spell in ipairs({ ten, twenty }) do
+    reqs[#reqs + 1] = {
+      id = "class-priest-" .. spell.key .. "-spell",
+      kind = "training",
+      trainingName = spell.name,
+      doneWhen = { spellKnown = spell.id }, -- [F] Warcraft Tavern
+      purpose = "Level " .. spell.level .. " " .. raceName .. " priest quest " .. spell.quest,
+      gates = { class = PRIEST, race = race, minLevel = spell.level },
+      sources = capitals,
+    }
+  end
+  goals[#goals + 1] = {
+    id = "class-priest-racials-" .. string.lower(race),
+    name = raceName .. " priest spells",
+    group = "Class",
+    suggestWhen = { class = PRIEST, race = race },
+    requirements = reqs,
+  }
+end
+
+priestRacials("Human", "Human", allianceCapitals,
+  { key = "divine-grace", name = "Divine Grace", id = 1277370, level = 10, quest = "Divine Grace" },
+  { key = "feedback", name = "Feedback", id = 13896, level = 20, quest = "Arcane Feedback" })
+priestRacials("Dwarf", "Dwarf", allianceCapitals,
+  { key = "desperate-prayer", name = "Desperate Prayer", id = 13908, level = 10, quest = "Desperate Prayer" },
+  -- Chastise's quest isn't listed on warcraft.wiki.gg; level 20 from Blizzard Watch.
+  { key = "chastise", name = "Chastise", id = 1277331, level = 20, quest = "Chastise" })
+priestRacials("NightElf", "Night Elf", allianceCapitals,
+  { key = "starshards", name = "Starshards", id = 10797, level = 10, quest = "Returning Home" },
+  { key = "elunes-grace", name = "Elune's Grace", id = 2651, level = 20, quest = "Elune's Grace" })
+priestRacials("Gnome", "Gnome", allianceCapitals,
+  { key = "confounding-flash", name = "Confounding Flash", id = 1277455, level = 10, quest = "Confounding Flash" },
+  { key = "contingency-plan", name = "Contingency Plan", id = 1277462, level = 20, quest = "Contingency Plan" })
+priestRacials("Troll", "Troll", hordeCapitals,
+  { key = "hex-of-weakness", name = "Hex of Weakness", id = 9035, level = 10, quest = "Hex of Weakness" },
+  { key = "shadowguard", name = "Shadowguard", id = 18137, level = 20, quest = "Shadowguard" })
+priestRacials("Scourge", "Undead", hordeCapitals,
+  { key = "touch-of-weakness", name = "Touch of Weakness", id = 2652, level = 10, quest = "Touch of Weakness" },
+  { key = "dark-sacrifice", name = "Dark Sacrifice", id = 1277324, level = 20, quest = "Dark Sacrifice" })
+
+---------------------------------------------------------------------------
+-- Shaman totems (race-gated; issue #36)
+---------------------------------------------------------------------------
+
+-- Each totem Goal has one Requirement per race group, gated by race and
+-- Done by the totem spell the quest teaches, so every Requirement turns
+-- Done together once the spell is learned. The totems themselves are quest
+-- rewards (Earth 5175, Fire 5176, Water 5177, Air 5178 [F]), not bought.
+-- Dwarf chain [F]: Warcraft Tavern's Forever Dwarf shaman totem guide (NPCs,
+-- coordinates, quest ids 94373 / 94449 / 94789, spell ids). Horde chains
+-- [F]: Icy Veins' Forever shaman class quests (NPCs, a few path coordinates),
+-- no quest ids. Skyborne: the race token "Skyborne" and the zone name
+-- "Zephyr's Isle" are guesses; Icy Veins lists Horde (Windshaper) Skyborne
+-- shamans only.
+
+local SHAMAN = "SHAMAN"
+
+local function totemReq(key, spell, spellName, level, race, quest, sources)
+  return {
+    id = "class-shaman-" .. key,
+    kind = "training",
+    trainingName = spellName,
+    doneWhen = { spellKnown = spell }, -- [F] Warcraft Tavern
+    purpose = "Level " .. level .. " shaman quest " .. quest,
+    gates = { class = SHAMAN, race = race, minLevel = level },
+    sources = sources,
+  }
+end
+
+goals[#goals + 1] = {
+  id = "class-shaman-earth-totem",
+  name = "Earth Totem",
+  group = "Class",
+  suggestWhen = { class = SHAMAN },
+  requirements = {
+    totemReq("earth-dwarf", 8071, "Stoneskin Totem", 4, "Dwarf", "Call of Earth", {
+      questgiver("Dun Morogh", "Alliance", "Teo Hammerstorm", 28.8, 66.2), -- [F] Anvilmar
+    }),
+    totemReq("earth-durotar", 8071, "Stoneskin Totem", 4, { "Orc", "Troll" }, "Call of Earth", {
+      questgiver("Durotar", "Horde", "Canaga Earthcaller"), -- [F] Valley of Trials
+    }),
+    totemReq("earth-tauren", 8071, "Stoneskin Totem", 4, "Tauren", "Call of Earth", {
+      questgiver("Mulgore", "Horde", "Seer Ravenfeather"), -- [F] Camp Narache
+    }),
+    totemReq("earth-skyborne", 8071, "Stoneskin Totem", 3, "Skyborne", "Call of Earth", {
+      questgiver("Zephyr's Isle", "Horde", "Windshaper Boro"), -- [F] Thendal Grove
+    }),
+  },
+}
+
+goals[#goals + 1] = {
+  id = "class-shaman-fire-totem",
+  name = "Fire Totem",
+  group = "Class",
+  suggestWhen = { class = SHAMAN },
+  requirements = {
+    totemReq("fire-dwarf", 3599, "Searing Totem", 10, "Dwarf", "Call of Fire (94449, from any shaman trainer)", {
+      questgiver("Dun Morogh", "Alliance", "Bruegs Kindleborn"), -- [F] path from 86.7, 47.0
+      questgiver("Loch Modan", "Alliance", "Braldir Ashmantle", 32.0, 66.3), -- [F]
+    }),
+    totemReq("fire-horde", 3599, "Searing Totem", 10, { "Orc", "Troll", "Tauren" }, "Call of Fire (from any shaman trainer)", {
+      questgiver("The Barrens", "Horde", "Kranal Fiss"), -- [F]
+      questgiver("Durotar", "Horde", "Telf Joolan"), -- [F] path from 36, 56
+    }),
+    totemReq("fire-skyborne", 3599, "Searing Totem", 10, "Skyborne", "Call of Fire", {
+      questgiver("Zephyr's Isle", "Horde", "Aarnor Galestrike"), -- [F] Shen'dar Village
+    }),
+  },
+}
+
+goals[#goals + 1] = {
+  id = "class-shaman-water-totem",
+  name = "Water Totem",
+  group = "Class",
+  suggestWhen = { class = SHAMAN },
+  requirements = {
+    totemReq("water-dwarf", 5394, "Healing Stream Totem", 20, "Dwarf", "Call of Water (from any shaman trainer)", {
+      questgiver("Loch Modan", "Alliance", "Norric Lochthane", 41.9, 19.0), -- [F]
+    }),
+    totemReq("water-horde", 5394, "Healing Stream Totem", 20, { "Orc", "Troll", "Tauren", "Skyborne" }, "Call of Water (from any shaman trainer)", {
+      questgiver("The Barrens", "Horde", "Brine"), -- [F] Icy Veins: near Ratchet
+    }),
+  },
+}
+
+-- Air Totem teaches no spell, so its Done condition is the quest pickup.
+-- Only the Dwarf quest id is known; the Horde pickup (Prate Cloudseer,
+-- Thousand Needles [F]) needs its Forever quest id.
+goals[#goals + 1] = {
+  id = "class-shaman-air-totem",
+  name = "Air Totem",
+  group = "Class",
+  suggestWhen = { class = SHAMAN, race = "Dwarf" },
+  requirements = {
+    {
+      id = "class-shaman-air-dwarf-pickup",
+      kind = "quest",
+      quest = 94789, -- [F] Call of Air
+      questName = "Call of Air",
+      purpose = "Level 30 shaman quest for the Air Totem (from any shaman trainer)",
+      gates = { class = SHAMAN, race = "Dwarf", minLevel = 30 },
+      sources = {
+        -- [F] in game named Veyric Thunderhame per Warcraft Tavern.
+        questgiver("Arathi Highlands", "Alliance", "Veyric Thundervein", 59.8, 27.6),
       },
     },
   },
