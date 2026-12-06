@@ -61,7 +61,7 @@ end
 local function planAnswer()
   local db = charDB()
   local snapshot = Snapshot.build(watched, db.bank)
-  return Core.plan(data, snapshot, db.plan), Core.GROUPS, Core.professions(data, snapshot, db.plan)
+  return Core.planTabs(data, snapshot, db.plan)
 end
 
 -- Account-wide display settings, with their defaults.
