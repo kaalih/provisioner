@@ -44,6 +44,27 @@ A quest giver uses `"quest": <id>`, a trainer `"skillStep": "185:2"`. Add `x`
 and `y` (0 to 100) to ship map coordinates. The set's `clientVersion` is the
 oldest build among its confirmations.
 
+## Recording in game
+
+The recorder confirms Sources by playing instead of by hand:
+
+1. In game, `/prov record` turns it on (again to turn it off; `/prov record clear`
+   forgets what it has). While on, every merchant, trainer and quest giver
+   window you open is saved: the NPC, its zone and faction, where you stood,
+   the client build, and what it sells, teaches or offers.
+2. `/reload` or log out, so the client writes SavedVariables.
+3. Run `verify.py` on the account's SavedVariables file. It adds to
+   `confirmed.json` every recorded NPC that is a Source for a Requirement in
+   `goals/` (a vendor selling the item, a giver offering the quest, a trainer
+   listing the rank), with your position as its coordinates. NPCs that
+   ForeverDB doesn't know yet count too.
+4. Run `generate.py` and commit.
+
+```sh
+python3 tools/data/verify.py "C:/Program Files (x86)/World of Warcraft/_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Provisioner.lua"
+python3 tools/data/generate.py
+```
+
 ## Running it
 
 ```sh

@@ -449,6 +449,11 @@ SlashCmdList.PROVISIONER = function(msg)
     refresh()
     return
   end
+  local recordArg = msg and msg:lower():match("^%s*record%s*(%a*)%s*$")
+  if recordArg then
+    ns.Recorder.command(recordArg)
+    return
+  end
   if msg and msg:lower():match("^%s*settings%s*$") then
     SettingsPanel.open()
     return

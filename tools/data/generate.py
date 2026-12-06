@@ -110,6 +110,28 @@ def candidates(db, spec):
     return out
 
 
+def spec_keys(spec):
+    """(type, field, value) of every kind of Source the spec asks for."""
+    keys = []
+    if "vendorsOf" in spec:
+        keys.append(("vendor", "item", spec["vendorsOf"]))
+    if "questGiversOf" in spec:
+        keys.append(("questgiver", "quest", spec["questGiversOf"]))
+    if "trainersOf" in spec:
+        t = spec["trainersOf"]
+        keys.append(("trainer", "skillStep", "%d:%d" % (t["skillLine"], t["step"])))
+    return keys
+
+
+def recorded_only(db, spec, confirmed, seen):
+    """Candidates ForeverDB lacks but the Forever client showed (new NPCs)."""
+    out = []
+    for (source_type, npc_id, field, what), _ in sorted(confirmed.items(), key=lambda kv: str(kv[0])):
+        if (source_type, field, what) in spec_keys(spec) and (source_type, npc_id) not in seen:
+            out.append(npc_candidate(db, source_type, npc_id))
+    return out
+
+
 # --- Confirmations ---------------------------------------------------------
 
 
@@ -146,13 +168,16 @@ def build_set(db, definition, confirmed):
         for req in goal["requirements"]:
             spec = req.get("sources", {})
             shipped = []
-            for cand in candidates(db, spec):
+            cands = candidates(db, spec)
+            cands += recorded_only(db, spec, confirmed, {(c["type"], c["npcId"]) for c in cands})
+            for cand in cands:
                 rec = confirmed.get(confirmation_key(cand["type"], cand["npcId"], spec))
                 if not rec:
                     unconfirmed.append((goal["id"], req["id"], cand))
                     continue
                 versions.add(rec["build"])
-                source = {"type": cand["type"], "zone": rec["zone"], "faction": rec.get("faction") or cand["faction"]}
+                source = {"type": cand["type"], "zone": rec["zone"], "faction": rec.get("faction") or cand["faction"]
+                          or ("Neutral" if rec.get("by") == "recorder" else None)}
                 source["npc"] = cand["npc"] or rec.get("npc")
                 source["npcId"] = cand["npcId"]
                 if rec.get("x") is not None:

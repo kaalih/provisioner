@@ -30,4 +30,5 @@ Trainer.lua
 ItemTooltip.lua
 Minimap.lua
 Settings.lua
+Recorder.lua
 Provisioner.lua
