@@ -21,7 +21,27 @@ local NEXT_STATUS = { Tracked = "Snoozed", Snoozed = "Untracked", Untracked = "T
 local SNOOZE_LEVELS = 5
 
 local frame
-local headers, rows = {}, {}
+local headers, rows, professionRows = {}, {}, {}
+
+-- One line per profession the data knows and the character hasn't learned,
+-- with a button to add or remove it as a Planned profession.
+local function professionRow(index)
+  local line = professionRows[index]
+  if not line then
+    line = CreateFrame("Frame", nil, frame.content)
+    line:SetSize(WIDTH - 2 * PADDING - 30, ROW_HEIGHT)
+    line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    line.text:SetPoint("LEFT")
+    line.toggle = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
+    line.toggle:SetSize(STATUS_WIDTH, 20)
+    line.toggle:SetPoint("RIGHT", -LEVEL_WIDTH - 4, 0)
+    line.toggle:SetScript("OnClick", function(self)
+      ns.setPlannedProfession(self.profession.name, not self.profession.planned)
+    end)
+    professionRows[index] = line
+  end
+  return line
+end
 
 local function header(index)
   local text = headers[index]
@@ -136,9 +156,10 @@ local function statusText(entry)
   return GREY .. "Untracked|r"
 end
 
---- Draws the editor. plan is Core.plan's answer; groups is Core.GROUPS.
---- Callers check combat lockdown first.
-function PlanEditor.render(plan, groups)
+--- Draws the editor. plan is Core.plan's answer; groups is Core.GROUPS;
+--- professions is Core.professions's answer. Callers check combat lockdown
+--- first.
+function PlanEditor.render(plan, groups, professions)
   if not frame then
     create()
   end
@@ -148,9 +169,36 @@ function PlanEditor.render(plan, groups)
   for _, line in ipairs(rows) do
     line:Hide()
   end
+  for _, line in ipairs(professionRows) do
+    line:Hide()
+  end
 
   local y = 0
   local headerIndex, rowIndex = 0, 0
+
+  local professionIndex = 0
+  for _, profession in ipairs(professions or {}) do
+    if not profession.learned then
+      if professionIndex == 0 then
+        headerIndex = headerIndex + 1
+        local text = header(headerIndex)
+        text:SetText("Planned professions")
+        text:ClearAllPoints()
+        text:SetPoint("TOPLEFT", 0, y - 4)
+        text:Show()
+        y = y - HEADER_HEIGHT
+      end
+      professionIndex = professionIndex + 1
+      local line = professionRow(professionIndex)
+      line.text:SetText(profession.name .. (profession.planned and " " .. GREEN .. "(planned)|r" or ""))
+      line.toggle.profession = profession
+      line.toggle:SetText(profession.planned and "Unplan" or "Plan")
+      line:ClearAllPoints()
+      line:SetPoint("TOPLEFT", 8, y)
+      line:Show()
+      y = y - ROW_HEIGHT
+    end
+  end
   for _, group in ipairs(groups) do
     local first = true
     for _, entry in ipairs(plan) do
@@ -167,7 +215,7 @@ function PlanEditor.render(plan, groups)
         end
         rowIndex = rowIndex + 1
         local line = row(rowIndex)
-        local marks = (entry.suggested and " " .. GREY .. "S|r" or "") .. (entry.changed and " " .. YELLOW .. "*|r" or "")
+        local marks = (entry.planned and " " .. GREEN .. "planned|r" or "") .. (entry.suggested and " " .. GREY .. "S|r" or "") .. (entry.changed and " " .. YELLOW .. "*|r" or "")
         line.text:SetText(entry.name .. marks)
         line.status.entry = entry
         line.status:SetText(statusText(entry))

@@ -18,6 +18,7 @@ local function charDB()
   db.plan = db.plan or {}
   db.plan.markedDone = db.plan.markedDone or {}
   db.plan.goals = db.plan.goals or {}
+  db.plan.planned = db.plan.planned or {}
   db.collapsed = db.collapsed or {}
   db.bank = db.bank or {}
   return db
@@ -30,7 +31,8 @@ end
 
 local function planAnswer()
   local db = charDB()
-  return Core.plan(data, Snapshot.build(watched, db.bank), db.plan), Core.GROUPS
+  local snapshot = Snapshot.build(watched, db.bank)
+  return Core.plan(data, snapshot, db.plan), Core.GROUPS, Core.professions(data, snapshot, db.plan)
 end
 
 -- Redraws whichever windows are open. Goals the player never set follow the
@@ -67,6 +69,19 @@ function ns.setGoalStatus(goalId, status, level)
   end
   local db = charDB()
   db.plan = Core.setGoalStatus(db.plan, goalId, status, level)
+  refresh()
+end
+
+function ns.setPlannedProfession(name, planned)
+  if InCombatLockdown() then
+    return
+  end
+  local db = charDB()
+  if planned then
+    db.plan = Core.addPlannedProfession(db.plan, name)
+  else
+    db.plan = Core.removePlannedProfession(db.plan, name)
+  end
   refresh()
 end
 

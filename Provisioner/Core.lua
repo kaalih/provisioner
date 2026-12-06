@@ -13,6 +13,7 @@
 --
 -- Plan state shape (per-character SavedVariables):
 --   { goals = { [goalId] = { status = "Tracked" | "Snoozed" | "Untracked", level = 30 } },
+--     planned = { [professionName] = true },  -- Planned professions
 --     markedDone = { [requirementId] = true } }
 -- Only Goals the player set are in plan.goals; every other Goal follows the
 -- Suggested Goals as the character changes.
@@ -100,8 +101,15 @@ local function oneOf(value, allowed)
   return false
 end
 
---- Whether every gate of a Requirement is met. All gates are hard.
-local function gatesMet(req, snapshot)
+-- A Planned profession counts only while the character hasn't learned it;
+-- once learned, its real skill applies. The plan entry itself is kept.
+local function plannedOnly(snapshot, plan, name)
+  return ((plan or {}).planned or {})[name] == true and skillLine(snapshot, name) == nil
+end
+
+--- Whether every gate of a Requirement is met. All gates are hard, except
+--- that a Planned profession skips its profession skill gate.
+local function gatesMet(req, snapshot, plan)
   local gates = req.gates
   if not gates then
     return true
@@ -115,7 +123,7 @@ local function gatesMet(req, snapshot)
   if gates.faction and snapshot.faction ~= gates.faction then
     return false
   end
-  if gates.profession then
+  if gates.profession and not plannedOnly(snapshot, plan, gates.profession.name) then
     local line = skillLine(snapshot, gates.profession.name)
     if not line or (line.rank or 0) < (gates.profession.skill or 0) then
       return false
@@ -178,7 +186,7 @@ Core.TRACKED, Core.SNOOZED, Core.UNTRACKED = TRACKED, SNOOZED, UNTRACKED
 
 Core.GROUPS = { "Professions", "Class", "Dungeons", "Riding", "Weapon skills" }
 
-local function isSuggested(goal, snapshot)
+local function isSuggested(goal, snapshot, plan)
   local when = goal.suggestWhen
   if not when then
     return true
@@ -189,17 +197,24 @@ local function isSuggested(goal, snapshot)
   if when.faction and snapshot.faction ~= when.faction then
     return false
   end
-  if when.profession and not skillLine(snapshot, when.profession) then
+  if when.profession and not skillLine(snapshot, when.profession) and not plannedOnly(snapshot, plan, when.profession) then
     return false
   end
   return true
+end
+
+-- Whether a Goal is there for a Planned profession the character hasn't
+-- learned.
+local function isPlannedGoal(goal, snapshot, plan)
+  local profession = goal.suggestWhen and goal.suggestWhen.profession
+  return profession ~= nil and plannedOnly(snapshot, plan, profession)
 end
 
 -- A Goal's Plan entry: its status, whether it is suggested, whether the
 -- player set it, and whether it is Tracked right now (a Snoozed Goal is
 -- Tracked from its level on).
 local function planEntry(goal, snapshot, plan)
-  local suggested = isSuggested(goal, snapshot)
+  local suggested = isSuggested(goal, snapshot, plan)
   local set = ((plan or {}).goals or {})[goal.id]
   local status, level
   if set then
@@ -219,6 +234,7 @@ local function planEntry(goal, snapshot, plan)
     set = set ~= nil,
     changed = set ~= nil and status ~= suggestedStatus,
     tracked = tracked,
+    planned = isPlannedGoal(goal, snapshot, plan),
   }
 end
 
@@ -263,7 +279,9 @@ local function evaluate(data, snapshot, plan)
         row.phase = DONE
       else
         reached = false
-        row.gated = not gatesMet(req, snapshot)
+        row.gated = not gatesMet(req, snapshot, plan)
+        local gate = req.gates and req.gates.profession
+        row.planned = isPlannedGoal(goal, snapshot, plan) or (gate ~= nil and plannedOnly(snapshot, plan, gate.name))
         if row.gated then
           row.phase = NEEDED
         elseif req.kind == "item" then
@@ -328,7 +346,7 @@ function Core.shoppingList(data, snapshot, plan)
   local list = {}
   for _, goal in ipairs(trackedGoals(data, snapshot, plan)) do
     for _, req in ipairs(goal.requirements or {}) do
-      if req.kind == "item" and not isDone(req, snapshot, plan) and gatesMet(req, snapshot) then
+      if req.kind == "item" and not isDone(req, snapshot, plan) and gatesMet(req, snapshot, plan) then
         local entry = list[req.item]
         if not entry then
           entry = { item = req.item, itemName = req.itemName, total = 0, held = heldCount(snapshot, req.item) }
@@ -383,6 +401,44 @@ function Core.resetToSuggested(plan)
   local new = copyPlan(plan)
   new.goals = {}
   return new
+end
+
+local function withPlanned(plan, name, value)
+  local new = copyPlan(plan)
+  new.planned = {}
+  for k, v in pairs((plan or {}).planned or {}) do
+    new.planned[k] = v
+  end
+  new.planned[name] = value
+  return new
+end
+
+--- Adds a Planned profession. Returns the new Plan state.
+function Core.addPlannedProfession(plan, name)
+  return withPlanned(plan, name, true)
+end
+
+--- Removes a Planned profession. Returns the new Plan state.
+function Core.removePlannedProfession(plan, name)
+  return withPlanned(plan, name, nil)
+end
+
+--- Every profession the data has Goals for, in first-seen order, with
+--- { name, learned, planned } for the Plan editor.
+function Core.professions(data, snapshot, plan)
+  local result, seen = {}, {}
+  for _, goal in ipairs(data.goals or {}) do
+    local name = goal.suggestWhen and goal.suggestWhen.profession
+    if name and not seen[name] then
+      seen[name] = true
+      result[#result + 1] = {
+        name = name,
+        learned = skillLine(snapshot, name) ~= nil,
+        planned = ((plan or {}).planned or {})[name] == true,
+      }
+    end
+  end
+  return result
 end
 
 --- Marks a Requirement done by hand. Returns the new Plan state; the one
