@@ -108,6 +108,13 @@ describe("vendor matches", function()
     assert.are.equal(5, m.missing)
     assert.are.equal(8, m.buy)
     assert.are.same({ 8 }, m.calls)
+    assert.are.equal(4, m.stack)
+  end)
+
+  it("gives the stack size as at least 1", function()
+    local item = sells(1, CHEESE)
+    item.stack = nil
+    assert.are.equal(1, Core.vendorMatches(fixture(), character(), {}, vendor({ item }))[1].stack)
   end)
 
   it("keeps each call a whole number of purchases", function()

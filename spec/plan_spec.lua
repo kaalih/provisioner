@@ -22,6 +22,7 @@ local function data()
       goal("mining", "Professions", { profession = "Mining" }),
       goal("felsteed", "Class", { class = "WARLOCK" }),
       goal("paladin-mount", "Class", { class = { "PALADIN" } }),
+      goal("dwarf-priest", "Class", { class = "PRIEST", race = { "Dwarf", "Human" } }),
       goal("deadmines", "Dungeons", { faction = "Alliance" }),
       goal("ragefire", "Dungeons", { faction = "Horde" }),
       goal("riding", "Riding", nil),
@@ -76,6 +77,15 @@ describe("Suggested Goals", function()
     )
   end)
 
+  it("follow race: a race-specific class Goal is suggested only for its races", function()
+    local priest = { class = "PRIEST", skills = {} }
+    priest.race = "Dwarf"
+    assert.are.same({ "dwarf-priest", "deadmines", "riding", "weapons" }, trackedIds(warlock(priest)))
+    priest.race = "NightElf"
+    assert.are.same({ "deadmines", "riding", "weapons" }, trackedIds(warlock(priest)))
+    assert.is_false(entries(warlock(priest))["dwarf-priest"].suggested)
+  end)
+
   it("mark each Goal as suggested or not, and not set by the player", function()
     local e = entries(warlock())
     assert.is_true(e.cooking.suggested)
@@ -87,7 +97,7 @@ describe("Suggested Goals", function()
 
   it("lists every Goal in data order with its group", function()
     local plan = Core.plan(data(), warlock(), {})
-    assert.are.equal(8, #plan)
+    assert.are.equal(9, #plan)
     assert.are.same({ "cooking", "Professions" }, { plan[1].id, plan[1].group })
   end)
 end)
