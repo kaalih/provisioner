@@ -1,0 +1,604 @@
+[
+ {
+  "slug": "ragefire-chasm",
+  "name": "Ragefire Chasm",
+  "areas": [
+   2437
+  ],
+  "alsoQuests": [
+   5726
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "wailing-caverns",
+  "name": "Wailing Caverns",
+  "areas": [
+   718
+  ],
+  "alsoQuests": [
+   865,
+   886
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "deadmines",
+  "name": "The Deadmines",
+  "areas": [
+   1581
+  ],
+  "alsoQuests": [
+   65,
+   92742
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "shadowfang-keep",
+  "name": "Shadowfang Keep",
+  "areas": [
+   209
+  ],
+  "alsoQuests": [],
+  "classQuests": [
+   1740
+  ]
+ },
+ {
+  "slug": "stockade",
+  "name": "The Stockade",
+  "areas": [
+   717
+  ],
+  "alsoQuests": [
+   389
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "blackfathom-deeps",
+  "name": "Blackfathom Deeps",
+  "areas": [
+   719
+  ],
+  "alsoQuests": [],
+  "classQuests": [
+   1740,
+   1654
+  ],
+  "curatedOnly": true,
+  "manual": [
+   {
+    "faction": "Alliance",
+    "quest": 78924,
+    "questName": "In Search of Thaelrid",
+    "purpose": "Blackfathom Deeps quest; pick it up before you go in",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Darnassus\", faction = \"Neutral\", npc = \"Dawnwatcher Shaedlass\", npcId = 4786, x = 55.4, y = 25.0 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 78925,
+    "questName": "Twilight Falls",
+    "purpose": "Blackfathom Deeps quest; pick it up before you go in",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Darnassus\", faction = \"Neutral\", npc = \"Argent Guard Manados\", npcId = 4784, x = 55.2, y = 24.0 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 78923,
+    "questName": "Knowledge in the Deeps",
+    "purpose": "Blackfathom Deeps quest; pick it up before you go in",
+    "gates": "{ minLevel = 18 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ironforge\", faction = \"Alliance\", npc = \"Gerrig Bonegrip\", npcId = 2786, x = 50.8, y = 5.6 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 78926,
+    "questName": "Researching the Corruption",
+    "purpose": "Blackfathom Deeps quest; pick it up before you go in",
+    "gates": "{ minLevel = 18 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Darkshore\", faction = \"Alliance\", npc = \"Gershala Nightwhisper\", npcId = 8997, x = 38.3, y = 43.0 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 908,
+    "questName": "Amongst the Ruins",
+    "purpose": "Blackfathom Deeps quest; pick it up before you go in",
+    "gates": "{ minLevel = 21 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ashenvale\", faction = \"Horde\", npc = \"Je'neu Sancrea\", npcId = 12736, x = 11.6, y = 34.3 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 78921,
+    "questName": "Blackfathom Villainy",
+    "purpose": "Blackfathom Deeps quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 18 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts inside Blackfathom Deeps (Argent Guard Thaelrid)\" }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 6562,
+    "questName": "Trouble in the Deeps",
+    "purpose": "Blackfathom Deeps quest; optional, it leads to The Essence of Aku'Mai",
+    "gates": "{ minLevel = 17 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Stonetalon Mountains\", faction = \"Horde\", npc = \"Tsunaman\", npcId = 11862, x = 47.4, y = 64.2 }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 6563,
+    "questName": "The Essence of Aku'Mai",
+    "purpose": "Blackfathom Deeps quest; pick it up before you go in",
+    "gates": "{ minLevel = 17 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ashenvale\", faction = \"Horde\", npc = \"Je'neu Sancrea\", npcId = 12736, x = 11.6, y = 34.3 }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 6564,
+    "questName": "Allegiance to the Old Gods",
+    "purpose": "Blackfathom Deeps quest; starts from an item you loot outside the dungeon",
+    "gates": "{ minLevel = 17 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts from Damp Note, looted from Blackfathom Tide Priestesses outside the dungeon\" }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 78920,
+    "questName": "Baron Aquanis",
+    "purpose": "Blackfathom Deeps quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 21 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts from Strange Water Globe, dropped by Baron Aquanis inside Blackfathom Deeps\" }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 78922,
+    "questName": "Blackfathom Villainy",
+    "purpose": "Blackfathom Deeps quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 18 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts inside Blackfathom Deeps (Argent Guard Thaelrid)\" }"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "gnomeregan",
+  "name": "Gnomeregan",
+  "areas": [],
+  "alsoQuests": [],
+  "classQuests": [],
+  "curatedOnly": true,
+  "manual": [
+   {
+    "faction": "Alliance",
+    "quest": 80137,
+    "questName": "Save Techbot's Brain!",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ironforge\", faction = \"Alliance\", npc = \"Tinkmaster Overspark\", npcId = 7944, x = 69.5, y = 50.3 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80139,
+    "questName": "Gnogaine",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 20, questsDone = { 2927 } }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Dun Morogh\", faction = \"Alliance\", npc = \"Ozzie Togglevolt\", npcId = 1268, x = 45.9, y = 49.4 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80182,
+    "questName": "The Only Cure is More Green Glow",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 20, questsDone = { 80139 } }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Dun Morogh\", faction = \"Alliance\", npc = \"Ozzie Togglevolt\", npcId = 1268, x = 45.9, y = 49.4 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80143,
+    "questName": "Data Rescue",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 25 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ironforge\", faction = \"Alliance\", npc = \"Master Mechanic Castpipe\", npcId = 7950, x = 69.8, y = 48.1 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80136,
+    "questName": "Essential Artificials",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 24 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ironforge\", faction = \"Alliance\", npc = \"Klockmort Spannerspan\", npcId = 6169, x = 67.9, y = 46.1 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80181,
+    "questName": "Gyrodrillmatic Excavationators",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Stormwind City\", faction = \"Alliance\", npc = \"Shoni the Shilent\", npcId = 6579, x = 62.6, y = 34.1 }, -- coords: ForeverDB"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80180,
+    "questName": "The Grand Betrayal",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 25 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ironforge\", faction = \"Alliance\", npc = \"High Tinker Mekkatorque\", npcId = 7937, x = 68.8, y = 49.0 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 80132,
+    "questName": "Rig Wars",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 25 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Orgrimmar\", faction = \"Horde\", npc = \"Nogg\", npcId = 3412, x = 76.0, y = 25.4 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 80133,
+    "questName": "Chief Engineer Scooty",
+    "purpose": "Gnomeregan quest; pick it up before you go in; while Rig Wars is in your quest log",
+    "gates": "{ minLevel = 25 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Orgrimmar\", faction = \"Horde\", npc = \"Sovik\", npcId = 3413, x = 75.5, y = 25.4 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 80134,
+    "questName": "Gnomer-gooooone!",
+    "purpose": "Gnomeregan quest; pick it up before you go in",
+    "gates": "{ minLevel = 25, questsDone = { 80133 } }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Stranglethorn Vale\", faction = \"Neutral\", npc = \"Scooty\", npcId = 7853, x = 27.6, y = 77.5 }, -- coords: Classic"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 80138,
+    "questName": "Tinkmaster Overspark",
+    "purpose": "Gnomeregan quest; optional, it leads to Save Techbot's Brain!",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Stormwind City\", faction = \"Alliance\", npc = \"Brother Sarno\", npcId = 7917, x = 51.0, y = 48.4 }"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 2927,
+    "questName": "The Day After",
+    "purpose": "Earlier step of Gnogaine, a Gnomeregan quest",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"questgiver\", zone = \"Ironforge\", faction = \"Alliance\", npc = \"Gnoarn\", npcId = 6569, x = 69.2, y = 50.6 }"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 79985,
+    "questName": "A Fine Mess",
+    "purpose": "Gnomeregan quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts inside Gnomeregan (Kernobee)\" }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 79985,
+    "questName": "A Fine Mess",
+    "purpose": "Gnomeregan quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 20 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts inside Gnomeregan (Kernobee)\" }"
+    ]
+   },
+   {
+    "faction": "Alliance",
+    "quest": 79986,
+    "questName": "Grime-Encrusted Ring",
+    "purpose": "Gnomeregan quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 25 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts from Grime-Encrusted Ring, dropped by Dark Iron Agents inside Gnomeregan\" }"
+    ]
+   },
+   {
+    "faction": "Horde",
+    "quest": 79986,
+    "questName": "Grime-Encrusted Ring",
+    "purpose": "Gnomeregan quest; it starts inside the dungeon",
+    "gates": "{ minLevel = 25 }",
+    "sources": [
+     "{ type = \"drop\", note = \"starts from Grime-Encrusted Ring, dropped by Dark Iron Agents inside Gnomeregan\" }"
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "razorfen-kraul",
+  "name": "Razorfen Kraul",
+  "areas": [
+   1717
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "scarlet-monastery",
+  "name": "Scarlet Monastery",
+  "areas": [
+   796
+  ],
+  "alsoQuests": [
+   6141
+  ],
+  "classQuests": [
+   1951
+  ]
+ },
+ {
+  "slug": "razorfen-downs",
+  "name": "Razorfen Downs",
+  "areas": [
+   722
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "uldaman",
+  "name": "Uldaman",
+  "areas": [
+   1517
+  ],
+  "alsoQuests": [
+   707,
+   2258,
+   2500
+  ],
+  "classQuests": [
+   1956
+  ]
+ },
+ {
+  "slug": "zulfarrak",
+  "name": "Zul'Farrak",
+  "areas": [
+   978
+  ],
+  "alsoQuests": [
+   2769,
+   2988,
+   3520
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "maraudon",
+  "name": "Maraudon",
+  "areas": [
+   2100
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "sunken-temple",
+  "name": "Sunken Temple",
+  "areas": [
+   1417
+  ],
+  "alsoQuests": [
+   1424,
+   1448,
+   3444,
+   3445,
+   4143,
+   4146
+  ],
+  "classQuests": [
+   8232,
+   8236,
+   8253,
+   8257,
+   8413,
+   8418,
+   8422,
+   8425,
+   9053
+  ],
+  "noChain": [
+   8733
+  ]
+ },
+ {
+  "slug": "blackrock-depths",
+  "name": "Blackrock Depths",
+  "areas": [
+   1584
+  ],
+  "alsoQuests": [
+   3702,
+   3906,
+   4061,
+   4262
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "blackrock-spire",
+  "name": "Blackrock Spire",
+  "areas": [
+   1583
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "dire-maul",
+  "name": "Dire Maul",
+  "areas": [
+   2557
+  ],
+  "alsoQuests": [
+   5526,
+   5527
+  ],
+  "classQuests": [
+   7463,
+   7581,
+   7643
+  ]
+ },
+ {
+  "slug": "scholomance",
+  "name": "Scholomance",
+  "areas": [
+   2057
+  ],
+  "alsoQuests": [],
+  "classQuests": [
+   7629,
+   7646,
+   7647,
+   8258
+  ]
+ },
+ {
+  "slug": "stratholme",
+  "name": "Stratholme",
+  "areas": [
+   2017
+  ],
+  "alsoQuests": [
+   5281
+  ],
+  "classQuests": [
+   7622,
+   7642
+  ]
+ },
+ {
+  "slug": "hall-of-thanes",
+  "name": "Hall of Thanes",
+  "areas": [
+   16919
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "ruins-of-lordaeron",
+  "name": "Ruins of Lordaeron",
+  "areas": [
+   16611
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "excavation-site-wetlands",
+  "name": "Excavation Site: Wetlands",
+  "areas": [
+   16732
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "city-of-dalaran",
+  "name": "City of Dalaran",
+  "areas": [
+   16544
+  ],
+  "alsoQuests": [
+   544,
+   545,
+   556,
+   92432
+  ],
+  "classQuests": []
+ },
+ {
+  "slug": "drowned-city",
+  "name": "The Drowned City",
+  "areas": [
+   16550
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "kroldok-stronghold",
+  "name": "Krol'Dok Stronghold",
+  "areas": [
+   16842
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "blackmaw-hold",
+  "name": "Blackmaw Hold",
+  "areas": [
+   16554
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "alcaz-island-prison",
+  "name": "Alcaz Island Prison",
+  "areas": [
+   16620
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ },
+ {
+  "slug": "shapers-terrace",
+  "name": "Shaper's Terrace",
+  "areas": [
+   16667
+  ],
+  "alsoQuests": [],
+  "classQuests": []
+ }
+]
