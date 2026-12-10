@@ -1,19 +1,25 @@
 -- Provisioner core, Ahead: pure Lua 5.1, no WoW API. Adds questions to
 -- ns.Core (loaded after Core.lua).
 --
--- Ahead is what a quest Requirement's objectives will ask of the character
--- out in the world, before the quest is reached: "Collect 3 Roc Gizzard from
--- Roc for Rhapsody's Kalimdor Kocktail" while standing in Tanaris, even
--- though that step is picked up later in the Hinterlands. It covers every
--- quest Requirement of a Tracked Goal that has objectives and is not turned
--- in yet: in the quest log, ready to pick up (its gates are met), or a later
--- step whose earlier steps aren't done yet.
+-- Ahead is what a quest Requirement's objectives ask of the character out in
+-- the world, shown in the zone where it is done: "Collect 0/3 Roc Gizzard
+-- from Roc for Rhapsody's Kalimdor Kocktail" while standing in Tanaris with
+-- that quest in the log, or "Collect 0/2 Bolt of Runecloth" for a later step
+-- before it is reached. It covers every quest Requirement of a Tracked Goal
+-- that has objectives and is not turned in yet: in the quest log, ready to
+-- pick up (its gates are met), or a later step whose earlier steps aren't
+-- done yet.
 --
 -- Objective shape (on a quest Requirement, see Data/Dungeons.lua):
---   req.objectives = { { type = "item", item, itemName, count, questItem,
+--   req.objectives = { { type = "item", item, itemName, count, questOnly (drops only with the quest),
 --                        where = { { zone, from = { mob or object name, ... } } } },
 --                      { type = "kill", npc, npcName, count, where = { { zone } } } }
 --   req.objectiveText: the quest log's objective line.
+--
+-- What can't be done before the quest is in the log isn't shown until it
+-- is: kills only count with the quest, and a questOnly item (a quest item)
+-- only drops with it. Before that, Ahead lists only items that can be
+-- gathered and kept, such as a drop anyone can loot.
 --
 -- Gates: class, race, faction, profession and questsNotDone apply as usual.
 -- questsDone doesn't (that is what makes a step "later"), and minLevel is
@@ -115,9 +121,6 @@ function Core.aheadDetail(row)
         text = text .. "; from " .. giver
       end
     end
-    if row.type == "item" and row.questItem then
-      text = text .. ". Drops only with the quest"
-    end
   end
   return text
 end
@@ -172,35 +175,37 @@ local function rowsFor(goal, req, names, snapshot, plan, includeHeld)
   end
   local sources = Core.sourcesFor(req, snapshot)
   for index, objective in ipairs(req.objectives) do
-    local row = {
-      id = req.id .. "#" .. index,
-      requirementId = req.id,
-      goalId = goal.id,
-      goalName = goal.name,
-      quest = req.quest,
-      questName = req.questName,
-      objectiveText = req.objectiveText,
-      stage = stage,
-      after = after,
-      giver = firstGiver(sources),
-      waypoint = stage ~= Core.IN_LOG and Core.waypointFor(sources, snapshot.zone) or nil,
-      type = objective.type,
-      item = objective.item,
-      itemName = objective.itemName,
-      npc = objective.npc,
-      npcName = objective.npcName,
-      count = objective.count,
-      questItem = objective.questItem,
-      where = objective.where,
-    }
-    local keep = true
-    if objective.type == "item" then
-      row.have = math.min(heldCount(snapshot, objective.item), objective.count or 1)
-      row.held = row.have >= (objective.count or 1)
-      keep = includeHeld or not row.held
-    end
-    if keep then
-      rows[#rows + 1] = row
+    if inLog or (objective.type == "item" and not objective.questOnly) then
+      local row = {
+        id = req.id .. "#" .. index,
+        requirementId = req.id,
+        goalId = goal.id,
+        goalName = goal.name,
+        quest = req.quest,
+        questName = req.questName,
+        objectiveText = req.objectiveText,
+        stage = stage,
+        after = after,
+        giver = firstGiver(sources),
+        waypoint = stage ~= Core.IN_LOG and Core.waypointFor(sources, snapshot.zone) or nil,
+        type = objective.type,
+        item = objective.item,
+        itemName = objective.itemName,
+        npc = objective.npc,
+        npcName = objective.npcName,
+        count = objective.count,
+        questOnly = objective.questOnly,
+        where = objective.where,
+      }
+      local keep = true
+      if objective.type == "item" then
+        row.have = math.min(heldCount(snapshot, objective.item), objective.count or 1)
+        row.held = row.have >= (objective.count or 1)
+        keep = includeHeld or not row.held
+      end
+      if keep then
+        rows[#rows + 1] = row
+      end
     end
   end
   return rows
@@ -209,7 +214,7 @@ end
 --- Ahead for every Tracked Goal: { [goalId] = { rows } }, each row
 --- { id, requirementId, goalId, goalName, quest, questName, objectiveText,
 --- stage, after, giver, waypoint, type, item, itemName, npc, npcName, count,
---- have, held, questItem, where }. zone, when given, keeps only the rows with
+--- have, held, questOnly, where }. zone, when given, keeps only the rows with
 --- something to do in that zone. Item rows already held in full are left
 --- out unless includeHeld (the item tooltip and keep warning want them).
 --- Goals with no rows are left out.

@@ -133,7 +133,7 @@ class ObjectivesTest(unittest.TestCase):
         self.assertEqual(out, [
             # Feralas holds under a quarter of the Roc's spawns, and the Stray
             # Roc drops it too rarely to count.
-            {"type": "item", "item": 6257, "itemName": "Roc Gizzard", "count": 3, "questItem": True,
+            {"type": "item", "item": 6257, "itemName": "Roc Gizzard", "count": 3, "questOnly": True,
              "where": [{"zone": "Tanaris", "from": ["Roc", "Fire Roc"]}]},
             # Linen drops from 20 creatures: a world drop with no zone, left
             # out. Laurena is friendly: someone to talk to, not to kill.

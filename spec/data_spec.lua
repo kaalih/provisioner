@@ -131,9 +131,12 @@ describe("curated Dungeons data", function()
     assert.is_nil(goalNamed(Core.tracker(data, character("Alliance", 10), {}), "Gnomeregan"))
   end)
 
-  it("tells a character in Tanaris that Rhapsody's Kalimdor Kocktail needs Roc Gizzards from there", function()
+  it("tells a character in Tanaris with Rhapsody's Kalimdor Kocktail that its Roc Gizzards drop there", function()
     local ahead = helper.load("Provisioner/Core.lua", "Provisioner/CoreAhead.lua", "Provisioner/Data/Data.lua", "Provisioner/Data/Dungeons.lua")
     local tanaris = character("Alliance", 44)
+    -- Roc Gizzards drop only with the quest, so they show once it is in the log.
+    tanaris.completedQuests = { [1451] = true }
+    tanaris.questLog = { [1452] = true }
     local rows = ahead.Core.ahead(ahead.Data, tanaris, {}, "Tanaris")["dungeons-sunken-temple-alliance"]
     local found
     for _, row in ipairs(rows or {}) do

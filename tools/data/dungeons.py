@@ -50,6 +50,8 @@ NPC_FACTIONS = {"A": "Alliance", "H": "Horde", "AH": "Neutral"}
 # qx columns (QuestieDB layout as ForeverDB packs it)
 RACES, CLASS, PRE_ANY, PRE_ALL, KILLS, ITEMS, ZONE, SPECIAL = 0, 1, 2, 3, 7, 9, 10, 12
 
+# A quest-class item drops only while its quest is in the log (Daniel saw
+# it in game for Roc Gizzard), so it is marked questOnly.
 ITEM_CLASS_QUEST = 12
 # Where an objective is: at most this many zones, and this many mobs or
 # objects named per zone. An item that drops from more than MAX_DROPPERS
@@ -222,7 +224,7 @@ class Dungeons:
             if where:
                 out.append({"type": "item", "item": int(item), "itemName": info[0],
                             "count": objective_count(text, info[0]),
-                            "questItem": len(info) > 4 and info[4] == ITEM_CLASS_QUEST, "where": where})
+                            "questOnly": len(info) > 4 and info[4] == ITEM_CLASS_QUEST, "where": where})
         for npc in x[KILLS] or []:
             info = self.db["npc"].get(str(npc))
             # A friendly NPC (one with a faction) is someone to talk to, not to kill.
@@ -389,8 +391,8 @@ def lua_objective(o):
         parts = ['type = "kill"', "npc = %d" % o["npc"], "npcName = %s" % lua_string(o["npcName"])]
     if o.get("count"):
         parts.append("count = %d" % o["count"])
-    if o.get("questItem"):
-        parts.append("questItem = true")
+    if o.get("questOnly"):
+        parts.append("questOnly = true")
     where = []
     for w in o["where"]:
         entry = "zone = %s" % lua_string(w["zone"])
@@ -422,9 +424,10 @@ def render(goals, db_hash):
         "-- objectives: the quest's kill and collect objectives out in the world,",
         "-- with the zones (and mobs or objects) where to do them, so Provisioner can",
         "-- say so before the step is reached. count comes from the quest's objective",
-        "-- text and is left out when the text gives none; questItem marks a quest",
-        "-- item, which only drops while the quest is in the log. objectiveText is",
-        "-- the quest log's objective line.",
+        "-- text and is left out when the text gives none. questOnly marks an item",
+        "-- that drops only while the quest is in the log (every quest-class item);",
+        "-- such items, like kills, are only shown once the quest is in the log.",
+        "-- objectiveText is the quest log's objective line.",
         "",
         "local _, ns = ...",
         "",

@@ -17,9 +17,10 @@
 -- objectives: the quest's kill and collect objectives out in the world,
 -- with the zones (and mobs or objects) where to do them, so Provisioner can
 -- say so before the step is reached. count comes from the quest's objective
--- text and is left out when the text gives none; questItem marks a quest
--- item, which only drops while the quest is in the log. objectiveText is
--- the quest log's objective line.
+-- text and is left out when the text gives none. questOnly marks an item
+-- that drops only while the quest is in the log (every quest-class item);
+-- such items, like kills, are only shown once the quest is in the log.
+-- objectiveText is the quest log's objective line.
 
 local _, ns = ...
 
@@ -88,7 +89,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring a Lieutenant's Insignia to Thrall in Orgrimmar.",
       objectives = {
-        { type = "item", item = 14544, itemName = "Lieutenant's Insignia", count = 1, questItem = true, where = { { zone = "Durotar", from = { "Burning Blade Fanatic", "Burning Blade Apprentice" } } } },
+        { type = "item", item = 14544, itemName = "Lieutenant's Insignia", count = 1, questOnly = true, where = { { zone = "Durotar", from = { "Burning Blade Fanatic", "Burning Blade Apprentice" } } } },
       },
     },
     {
@@ -146,7 +147,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Gather 5 Intact Raptor Horns from Sunscale Scytheclaws, and bring them to Mebok Mizzyrix in Ratchet.",
       objectives = {
-        { type = "item", item = 5055, itemName = "Intact Raptor Horn", count = 5, questItem = true, where = { { zone = "The Barrens", from = { "Sunscale Scytheclaw", "Ishamuhale", "Takk the Leaper" } } } },
+        { type = "item", item = 5055, itemName = "Intact Raptor Horn", count = 5, questOnly = true, where = { { zone = "The Barrens", from = { "Sunscale Scytheclaw", "Ishamuhale", "Takk the Leaper" } } } },
       },
     },
     {
@@ -187,7 +188,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Crane Operator Bigglefuzz in Ratchet wants you to retrieve the bottle of 99-Year-Old Port from Mad Magglish who is hiding in the Wailing Caverns.",
       objectives = {
-        { type = "item", item = 5334, itemName = "99-Year-Old Port", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Mad Magglish" } } } },
+        { type = "item", item = 5334, itemName = "99-Year-Old Port", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Mad Magglish" } } } },
       },
     },
     {
@@ -267,7 +268,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Altered Snapjaw Shells to Tonga Runetotem at the Crossroads.",
       objectives = {
-        { type = "item", item = 5098, itemName = "Altered Snapjaw Shell", count = 8, questItem = true, where = { { zone = "The Barrens", from = { "Oasis Snapjaw" } } } },
+        { type = "item", item = 5098, itemName = "Altered Snapjaw Shell", count = 8, questOnly = true, where = { { zone = "The Barrens", from = { "Oasis Snapjaw" } } } },
       },
     },
     {
@@ -315,7 +316,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Gather 5 Intact Raptor Horns from Sunscale Scytheclaws, and bring them to Mebok Mizzyrix in Ratchet.",
       objectives = {
-        { type = "item", item = 5055, itemName = "Intact Raptor Horn", count = 5, questItem = true, where = { { zone = "The Barrens", from = { "Sunscale Scytheclaw", "Ishamuhale", "Takk the Leaper" } } } },
+        { type = "item", item = 5055, itemName = "Intact Raptor Horn", count = 5, questOnly = true, where = { { zone = "The Barrens", from = { "Sunscale Scytheclaw", "Ishamuhale", "Takk the Leaper" } } } },
       },
     },
     {
@@ -356,7 +357,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Crane Operator Bigglefuzz in Ratchet wants you to retrieve the bottle of 99-Year-Old Port from Mad Magglish who is hiding in the Wailing Caverns.",
       objectives = {
-        { type = "item", item = 5334, itemName = "99-Year-Old Port", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Mad Magglish" } } } },
+        { type = "item", item = 5334, itemName = "99-Year-Old Port", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Mad Magglish" } } } },
       },
     },
     {
@@ -371,7 +372,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Apothecary Zamah in Thunder Bluff wants you to collect 10 Serpentbloom.",
       objectives = {
-        { type = "item", item = 5339, itemName = "Serpentbloom", count = 10, questItem = true, where = { { zone = "The Barrens", from = { "Serpentbloom" } } } },
+        { type = "item", item = 5339, itemName = "Serpentbloom", count = 10, questOnly = true, where = { { zone = "The Barrens", from = { "Serpentbloom" } } } },
       },
     },
     {
@@ -418,8 +419,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Use the Well Water Sample Kit to collect samples from the wells at the Jansen Stead and the Molsen Farm.",
       objectives = {
-        { type = "item", item = 254546, itemName = "Jansen Stead Water Sample", questItem = true, where = { { zone = "Westfall", from = { "Jansen Stead Water Well" } } } },
-        { type = "item", item = 254547, itemName = "Molsen Farm Water Sample", questItem = true, where = { { zone = "Westfall", from = { "Molsen Farm Water Well" } } } },
+        { type = "item", item = 254546, itemName = "Jansen Stead Water Sample", questOnly = true, where = { { zone = "Westfall", from = { "Jansen Stead Water Well" } } } },
+        { type = "item", item = 254547, itemName = "Molsen Farm Water Sample", questOnly = true, where = { { zone = "Westfall", from = { "Molsen Farm Water Well" } } } },
       },
     },
     {
@@ -434,7 +435,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Alba Fairmoon wants you to collect 7 Longshore Murloc Gills along the shoreline of Westfall.",
       objectives = {
-        { type = "item", item = 254548, itemName = "Longshore Murloc Gill", count = 7, questItem = true, where = { { zone = "Westfall", from = { "Murloc Coastrunner", "Murloc Tidehunter", "Murloc Warrior" } } } },
+        { type = "item", item = 254548, itemName = "Longshore Murloc Gill", count = 7, questOnly = true, where = { { zone = "Westfall", from = { "Murloc Coastrunner", "Murloc Tidehunter", "Murloc Warrior" } } } },
       },
     },
     {
@@ -465,7 +466,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 8 Suspicious Industrial Supplies from Moonbrook.",
       objectives = {
-        { type = "item", item = 254676, itemName = "Suspicious Industrial Supplies", count = 8, questItem = true, where = { { zone = "Westfall", from = { "Suspicious Crate" } } } },
+        { type = "item", item = 254676, itemName = "Suspicious Industrial Supplies", count = 8, questOnly = true, where = { { zone = "Westfall", from = { "Suspicious Crate" } } } },
       },
     },
     {
@@ -590,7 +591,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Track down the Defias Messenger in Westfall and bring his message to Stoutmantle.",
       objectives = {
-        { type = "item", item = 1381, itemName = "A Mysterious Message", questItem = true, where = { { zone = "Westfall", from = { "Defias Messenger" } } } },
+        { type = "item", item = 1381, itemName = "A Mysterious Message", questOnly = true, where = { { zone = "Westfall", from = { "Defias Messenger" } } } },
       },
     },
     {
@@ -627,7 +628,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Retrieve 4 Miners' Union Cards and return them to Wilder Thistlenettle in Stormwind.",
       objectives = {
-        { type = "item", item = 1894, itemName = "Miners' Union Card", count = 4, questItem = true, where = { { zone = "Westfall", from = { "Skeletal Miner", "Undead Excavator", "Undead Dynamiter" } } } },
+        { type = "item", item = 1894, itemName = "Miners' Union Card", count = 4, questOnly = true, where = { { zone = "Westfall", from = { "Skeletal Miner", "Undead Excavator", "Undead Dynamiter" } } } },
       },
     },
     {
@@ -642,7 +643,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Scout Riell at the Sentinel Hill Tower wants you to bring her 10 Red Silk Bandanas.",
       objectives = {
-        { type = "item", item = 915, itemName = "Red Silk Bandana", count = 10, questItem = true, where = { { zone = "Westfall", from = { "Defias Henchman", "Defias Conjurer", "Defias Digger" } } } },
+        { type = "item", item = 915, itemName = "Red Silk Bandana", count = 10, questOnly = true, where = { { zone = "Westfall", from = { "Defias Henchman", "Defias Conjurer", "Defias Digger" } } } },
       },
     },
     {
@@ -657,7 +658,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring Foreman Thistlenettle's Explorers' League Badge to Wilder Thistlenettle in Stormwind.",
       objectives = {
-        { type = "item", item = 1875, itemName = "Thistlenettle's Badge", questItem = true, where = { { zone = "Westfall", from = { "Foreman Thistlenettle" } } } },
+        { type = "item", item = 1875, itemName = "Thistlenettle's Badge", questOnly = true, where = { { zone = "Westfall", from = { "Foreman Thistlenettle" } } } },
       },
     },
     {
@@ -951,8 +952,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Using Jordan's Weapon Notes, find some Whitestone Oak Lumber, Bailor's Refined Ore Shipment, Jordan's Smithing Hammer, and a Kor Gem, and return them to Jordan Stilwell in Ironforge.",
       objectives = {
-        { type = "item", item = 6993, itemName = "Jordan's Refined Ore Shipment", questItem = true, where = { { zone = "Loch Modan", from = { "Bailor Stonehand" } } } },
-        { type = "item", item = 7083, itemName = "Purified Kor Gem", questItem = true, where = { { zone = "Darkshore", from = { "Thundris Windweaver" } } } },
+        { type = "item", item = 6993, itemName = "Jordan's Refined Ore Shipment", questOnly = true, where = { { zone = "Loch Modan", from = { "Bailor Stonehand" } } } },
+        { type = "item", item = 7083, itemName = "Purified Kor Gem", questOnly = true, where = { { zone = "Darkshore", from = { "Thundris Windweaver" } } } },
       },
     },
     {
@@ -1327,8 +1328,8 @@ goals[#goals + 1] = {
       objectiveText = "Grab a Crate with Holes. Grab a Snufflenose Command Stick. Grab and read the Snufflenose Owner's Manual. In Razorfen Kraul, use the Crate with Holes to summon a Snufflenose Gopher, and use the Command Stick on the gopher to make it search for Tubers. Bring 6 Blueleaf Tubers, the Snufflenose Command Stick and the Crate with Holes to Mebok Mizzyrix in Ratchet.",
       objectives = {
         { type = "item", item = 5880, itemName = "Crate With Holes", count = 1, where = { { zone = "The Barrens", from = { "Crate with Holes" } } } },
-        { type = "item", item = 5897, itemName = "Snufflenose Owner's Manual", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Snufflenose Owner's Manual" } } } },
-        { type = "item", item = 6684, itemName = "Snufflenose Command Stick", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Snufflenose Command Sticks" } } } },
+        { type = "item", item = 5897, itemName = "Snufflenose Owner's Manual", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Snufflenose Owner's Manual" } } } },
+        { type = "item", item = 6684, itemName = "Snufflenose Command Stick", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Snufflenose Command Sticks" } } } },
       },
     },
     {
@@ -1398,8 +1399,8 @@ goals[#goals + 1] = {
       objectiveText = "Grab a Crate with Holes. Grab a Snufflenose Command Stick. Grab and read the Snufflenose Owner's Manual. In Razorfen Kraul, use the Crate with Holes to summon a Snufflenose Gopher, and use the Command Stick on the gopher to make it search for Tubers. Bring 6 Blueleaf Tubers, the Snufflenose Command Stick and the Crate with Holes to Mebok Mizzyrix in Ratchet.",
       objectives = {
         { type = "item", item = 5880, itemName = "Crate With Holes", count = 1, where = { { zone = "The Barrens", from = { "Crate with Holes" } } } },
-        { type = "item", item = 5897, itemName = "Snufflenose Owner's Manual", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Snufflenose Owner's Manual" } } } },
-        { type = "item", item = 6684, itemName = "Snufflenose Command Stick", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Snufflenose Command Sticks" } } } },
+        { type = "item", item = 5897, itemName = "Snufflenose Owner's Manual", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Snufflenose Owner's Manual" } } } },
+        { type = "item", item = 6684, itemName = "Snufflenose Command Stick", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Snufflenose Command Sticks" } } } },
       },
     },
     {
@@ -1582,7 +1583,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Return Vorrel Sengutz's wedding ring to Monika Sengutz in Tarren Mill.",
       objectives = {
-        { type = "item", item = 5538, itemName = "Vorrel's Wedding Ring", questItem = true, where = { { zone = "Alterac Mountains", from = { "Nancy Vishas" } } } },
+        { type = "item", item = 5538, itemName = "Vorrel's Wedding Ring", questOnly = true, where = { { zone = "Alterac Mountains", from = { "Nancy Vishas" } } } },
       },
     },
     {
@@ -1608,7 +1609,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring Grenka's Claw to Dorn Plainstalker in Thousand Needles.",
       objectives = {
-        { type = "item", item = 5843, itemName = "Grenka's Claw", count = 1, questItem = true, where = { { zone = "Thousand Needles", from = { "Grenka Bloodscreech" } } } },
+        { type = "item", item = 5843, itemName = "Grenka's Claw", count = 1, questOnly = true, where = { { zone = "Thousand Needles", from = { "Grenka Bloodscreech" } } } },
       },
     },
     {
@@ -1623,7 +1624,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring Fragments of Rok'Alim to Dorn Plainstalker in Thousand Needles.",
       objectives = {
-        { type = "item", item = 5844, itemName = "Fragments of Rok'Alim", count = 1, questItem = true, where = { { zone = "Thousand Needles", from = { "Rok'Alim the Pounder" } } } },
+        { type = "item", item = 5844, itemName = "Fragments of Rok'Alim", count = 1, questOnly = true, where = { { zone = "Thousand Needles", from = { "Rok'Alim the Pounder" } } } },
       },
     },
     {
@@ -1649,7 +1650,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find the Legacy of the Aspects and return it to Braug Dimspirit near the entrance to Talondeep Path in Stonetalon Mountains.",
       objectives = {
-        { type = "item", item = 5860, itemName = "Legacy of the Aspects", count = 1, questItem = true, where = { { zone = "Ashenvale", from = { "The Legacy of the Aspects" } } } },
+        { type = "item", item = 5860, itemName = "Legacy of the Aspects", count = 1, questOnly = true, where = { { zone = "Ashenvale", from = { "The Legacy of the Aspects" } } } },
       },
     },
     {
@@ -1859,8 +1860,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Recover shards and fragments of the pylons, found guarded at the Magram and Gelkis villages. Return them to Mordent Evenshade.",
       objectives = {
-        { type = "item", item = 255656, itemName = "Pylon Fragment", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
-        { type = "item", item = 255657, itemName = "Pylon Shard", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255656, itemName = "Pylon Fragment", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255657, itemName = "Pylon Shard", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
       },
     },
     {
@@ -1952,7 +1953,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Venture to Razorfen Downs and acquire Virulent Blood of Agamaggan, then return it to Kog'thug the Brave at Bristleback Retreat in the Desolace. Kog'thug felt it worth reminding that the Blood of Agamaggan inside Razorfen Kraul would not be sufficient.",
       objectives = {
-        { type = "item", item = 260237, itemName = "Virulent Blood of Agamaggan", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Virulent Blood of Agamaggan" } } } },
+        { type = "item", item = 260237, itemName = "Virulent Blood of Agamaggan", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Virulent Blood of Agamaggan" } } } },
       },
     },
     {
@@ -1999,7 +2000,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring Ambassador Malcin's Head to Varimathras in the Undercity.",
       objectives = {
-        { type = "item", item = 17009, itemName = "Ambassador Malcin's Head", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Ambassador Malcin" } }, { zone = "Thousand Needles", from = { "Ambassador Malcin" } } } },
+        { type = "item", item = 17009, itemName = "Ambassador Malcin's Head", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Ambassador Malcin" } }, { zone = "Thousand Needles", from = { "Ambassador Malcin" } } } },
       },
     },
     {
@@ -2076,8 +2077,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Recover shards and fragments of the pylons, found guarded at the Magram and Gelkis villages. Return them to Mordent Evenshade.",
       objectives = {
-        { type = "item", item = 255656, itemName = "Pylon Fragment", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
-        { type = "item", item = 255657, itemName = "Pylon Shard", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255656, itemName = "Pylon Fragment", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255657, itemName = "Pylon Shard", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
       },
     },
     {
@@ -2169,7 +2170,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Venture to Razorfen Downs and acquire Virulent Blood of Agamaggan, then return it to Kog'thug the Brave at Bristleback Retreat in the Desolace. Kog'thug felt it worth reminding that the Blood of Agamaggan inside Razorfen Kraul would not be sufficient.",
       objectives = {
-        { type = "item", item = 260237, itemName = "Virulent Blood of Agamaggan", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Virulent Blood of Agamaggan" } } } },
+        { type = "item", item = 260237, itemName = "Virulent Blood of Agamaggan", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Virulent Blood of Agamaggan" } } } },
       },
     },
     {
@@ -2243,7 +2244,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 4 Carved Stone Urns to Prospector Ironband in Loch Modan.",
       objectives = {
-        { type = "item", item = 4610, itemName = "Carved Stone Urn", count = 4, questItem = true, where = { { zone = "Loch Modan", from = { "Carved Stone Urn" } }, { zone = "Badlands", from = { "Carved Stone Urn" } } } },
+        { type = "item", item = 4610, itemName = "Carved Stone Urn", count = 4, questOnly = true, where = { { zone = "Loch Modan", from = { "Carved Stone Urn" } }, { zone = "Badlands", from = { "Carved Stone Urn" } } } },
       },
     },
     {
@@ -2258,7 +2259,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Tablet of Ryun'eh to Theldurin the Lost.",
       objectives = {
-        { type = "item", item = 4631, itemName = "Tablet of Ryun'eh", count = 1, questItem = true, where = { { zone = "Badlands", from = { "Ancient Chest" } } } },
+        { type = "item", item = 4631, itemName = "Tablet of Ryun'eh", count = 1, questOnly = true, where = { { zone = "Badlands", from = { "Ancient Chest" } } } },
       },
     },
     {
@@ -2273,8 +2274,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Dentrium Power Stones and 8 An'Alleum Power Stones to Rigglefuzz in the Badlands.",
       objectives = {
-        { type = "item", item = 8009, itemName = "Dentrium Power Stone", count = 8, questItem = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
-        { type = "item", item = 8052, itemName = "An'Alleum Power Stone", count = 8, questItem = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
+        { type = "item", item = 8009, itemName = "Dentrium Power Stone", count = 8, questOnly = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
+        { type = "item", item = 8052, itemName = "An'Alleum Power Stone", count = 8, questOnly = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
       },
     },
     {
@@ -2289,7 +2290,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Get Krom Stoutarm's treasured possession from his chest in the North Common Hall of Uldaman, and bring it to him in Ironforge.",
       objectives = {
-        { type = "item", item = 8027, itemName = "Krom Stoutarm's Treasure", count = 1, questItem = true, where = { { zone = "Badlands", from = { "Krom Stoutarm's Chest" } } } },
+        { type = "item", item = 8027, itemName = "Krom Stoutarm's Treasure", count = 1, questOnly = true, where = { { zone = "Badlands", from = { "Krom Stoutarm's Chest" } } } },
       },
     },
     {
@@ -2326,7 +2327,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find Hammertoe's Amulet and return it to him in Uldaman.",
       objectives = {
-        { type = "item", item = 4635, itemName = "Hammertoe's Amulet", count = 1, questItem = true, where = { { zone = "Badlands", from = { "Magregan Deepshadow" } } } },
+        { type = "item", item = 4635, itemName = "Hammertoe's Amulet", count = 1, questOnly = true, where = { { zone = "Badlands", from = { "Magregan Deepshadow" } } } },
       },
     },
     {
@@ -2385,7 +2386,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Kill Ambassador Infernus in Angor Fortress and bring proof of his death to Advisor Belgrum in Ironforge.",
       objectives = {
-        { type = "item", item = 4621, itemName = "Ambassador Infernus' Bracer", questItem = true, where = { { zone = "Badlands", from = { "Ambassador Infernus" } } } },
+        { type = "item", item = 4621, itemName = "Ambassador Infernus' Bracer", questOnly = true, where = { { zone = "Badlands", from = { "Ambassador Infernus" } } } },
       },
     },
     {
@@ -2423,7 +2424,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring an Infernal Orb to Tabetha in Dustwallow Marsh.",
       objectives = {
-        { type = "item", item = 7291, itemName = "Infernal Orb", count = 1, questItem = true, where = { { zone = "Desolace", from = { "Burning Blade Summoner" } } } },
+        { type = "item", item = 7291, itemName = "Infernal Orb", count = 1, questOnly = true, where = { { zone = "Desolace", from = { "Burning Blade Summoner" } } } },
       },
     },
     {
@@ -2486,9 +2487,9 @@ goals[#goals + 1] = {
       },
       objectiveText = "Acquire the reagents Ghak Healtouch needs from the Badlands, then return to him in Thelsamar.",
       objectives = {
-        { type = "item", item = 7846, itemName = "Crag Coyote Fang", questItem = true, where = { { zone = "Badlands", from = { "Crag Coyote", "Feral Crag Coyote", "Elder Crag Coyote" } } } },
-        { type = "item", item = 7847, itemName = "Buzzard Gizzard", questItem = true, where = { { zone = "Badlands", from = { "Starving Buzzard", "Buzzard", "Giant Buzzard" } } } },
-        { type = "item", item = 7848, itemName = "Rock Elemental Shard", questItem = true, where = { { zone = "Badlands", from = { "Rock Elemental", "Lesser Rock Elemental", "Greater Rock Elemental" } }, { zone = "Searing Gorge", from = { "Smoldar", "Greater Rock Elemental" } }, { zone = "Burning Steppes", from = { "Rock Elemental" } } } },
+        { type = "item", item = 7846, itemName = "Crag Coyote Fang", questOnly = true, where = { { zone = "Badlands", from = { "Crag Coyote", "Feral Crag Coyote", "Elder Crag Coyote" } } } },
+        { type = "item", item = 7847, itemName = "Buzzard Gizzard", questOnly = true, where = { { zone = "Badlands", from = { "Starving Buzzard", "Buzzard", "Giant Buzzard" } } } },
+        { type = "item", item = 7848, itemName = "Rock Elemental Shard", questOnly = true, where = { { zone = "Badlands", from = { "Rock Elemental", "Lesser Rock Elemental", "Greater Rock Elemental" } }, { zone = "Searing Gorge", from = { "Smoldar", "Greater Rock Elemental" } }, { zone = "Burning Steppes", from = { "Rock Elemental" } } } },
       },
     },
     {
@@ -2574,7 +2575,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 12 Magenta Fungus Caps to Ghak Healtouch in Thelsamar.",
       objectives = {
-        { type = "item", item = 8047, itemName = "Magenta Fungus Cap", count = 12, questItem = true, where = { { zone = "Badlands", from = { "Magenta Cap Clusters" } }, { zone = "Loch Modan", from = { "Magenta Cap Clusters" } }, { zone = "Eastern Plaguelands", from = { "Mound of Dirt" } } } },
+        { type = "item", item = 8047, itemName = "Magenta Fungus Cap", count = 12, questOnly = true, where = { { zone = "Badlands", from = { "Magenta Cap Clusters" } }, { zone = "Loch Modan", from = { "Magenta Cap Clusters" } }, { zone = "Eastern Plaguelands", from = { "Mound of Dirt" } } } },
       },
     },
     {
@@ -2621,7 +2622,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Tablet of Ryun'eh to Theldurin the Lost.",
       objectives = {
-        { type = "item", item = 4631, itemName = "Tablet of Ryun'eh", count = 1, questItem = true, where = { { zone = "Badlands", from = { "Ancient Chest" } } } },
+        { type = "item", item = 4631, itemName = "Tablet of Ryun'eh", count = 1, questOnly = true, where = { { zone = "Badlands", from = { "Ancient Chest" } } } },
       },
     },
     {
@@ -2636,8 +2637,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Dentrium Power Stones and 8 An'Alleum Power Stones to Rigglefuzz in the Badlands.",
       objectives = {
-        { type = "item", item = 8009, itemName = "Dentrium Power Stone", count = 8, questItem = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
-        { type = "item", item = 8052, itemName = "An'Alleum Power Stone", count = 8, questItem = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
+        { type = "item", item = 8009, itemName = "Dentrium Power Stone", count = 8, questOnly = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
+        { type = "item", item = 8052, itemName = "An'Alleum Power Stone", count = 8, questOnly = true, where = { { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } }, { zone = "Loch Modan", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
       },
     },
     {
@@ -2652,7 +2653,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Get Patrick Garrett's family treasure from their family chest in the South Common Hall of Uldaman, and bring it to him in the Undercity.",
       objectives = {
-        { type = "item", item = 8026, itemName = "Garrett Family Treasure", questItem = true, where = { { zone = "Badlands", from = { "Garrett Family Chest" } } } },
+        { type = "item", item = 8026, itemName = "Garrett Family Treasure", questOnly = true, where = { { zone = "Badlands", from = { "Garrett Family Chest" } } } },
       },
     },
     {
@@ -2681,7 +2682,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring an Infernal Orb to Tabetha in Dustwallow Marsh.",
       objectives = {
-        { type = "item", item = 7291, itemName = "Infernal Orb", count = 1, questItem = true, where = { { zone = "Desolace", from = { "Burning Blade Summoner" } } } },
+        { type = "item", item = 7291, itemName = "Infernal Orb", count = 1, questOnly = true, where = { { zone = "Desolace", from = { "Burning Blade Summoner" } } } },
       },
     },
     {
@@ -2722,9 +2723,9 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 5 Buzzard Gizzards, 10 Crag Coyote Fangs, and 5 Rock Elemental Shards to Jarkal Mossmeld in Kargath, Badlands.",
       objectives = {
-        { type = "item", item = 7846, itemName = "Crag Coyote Fang", count = 10, questItem = true, where = { { zone = "Badlands", from = { "Crag Coyote", "Feral Crag Coyote", "Elder Crag Coyote" } } } },
-        { type = "item", item = 7847, itemName = "Buzzard Gizzard", count = 5, questItem = true, where = { { zone = "Badlands", from = { "Starving Buzzard", "Buzzard", "Giant Buzzard" } } } },
-        { type = "item", item = 7848, itemName = "Rock Elemental Shard", count = 5, questItem = true, where = { { zone = "Badlands", from = { "Rock Elemental", "Lesser Rock Elemental", "Greater Rock Elemental" } }, { zone = "Searing Gorge", from = { "Smoldar", "Greater Rock Elemental" } }, { zone = "Burning Steppes", from = { "Rock Elemental" } } } },
+        { type = "item", item = 7846, itemName = "Crag Coyote Fang", count = 10, questOnly = true, where = { { zone = "Badlands", from = { "Crag Coyote", "Feral Crag Coyote", "Elder Crag Coyote" } } } },
+        { type = "item", item = 7847, itemName = "Buzzard Gizzard", count = 5, questOnly = true, where = { { zone = "Badlands", from = { "Starving Buzzard", "Buzzard", "Giant Buzzard" } } } },
+        { type = "item", item = 7848, itemName = "Rock Elemental Shard", count = 5, questOnly = true, where = { { zone = "Badlands", from = { "Rock Elemental", "Lesser Rock Elemental", "Greater Rock Elemental" } }, { zone = "Searing Gorge", from = { "Smoldar", "Greater Rock Elemental" } }, { zone = "Burning Steppes", from = { "Rock Elemental" } } } },
       },
     },
     {
@@ -2739,7 +2740,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 12 Magenta Fungus Caps to Jarkal Mossmeld in Kargath.",
       objectives = {
-        { type = "item", item = 8047, itemName = "Magenta Fungus Cap", count = 12, questItem = true, where = { { zone = "Badlands", from = { "Magenta Cap Clusters" } }, { zone = "Loch Modan", from = { "Magenta Cap Clusters" } }, { zone = "Eastern Plaguelands", from = { "Mound of Dirt" } } } },
+        { type = "item", item = 8047, itemName = "Magenta Fungus Cap", count = 12, questOnly = true, where = { { zone = "Badlands", from = { "Magenta Cap Clusters" } }, { zone = "Loch Modan", from = { "Magenta Cap Clusters" } }, { zone = "Eastern Plaguelands", from = { "Mound of Dirt" } } } },
       },
     },
     {
@@ -2754,7 +2755,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Look for a valuable necklace within the Uldaman dig site and bring it back to Dran Droffers in Orgrimmar. The necklace may be damaged.",
       objectives = {
-        { type = "item", item = 7666, itemName = "Shattered Necklace", questItem = true, where = { { zone = "Loch Modan", from = { "Stonevault Rockchewer", "Shadowforge Surveyor", "Shadowforge Ruffian" } }, { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
+        { type = "item", item = 7666, itemName = "Shattered Necklace", questOnly = true, where = { { zone = "Loch Modan", from = { "Stonevault Rockchewer", "Shadowforge Surveyor", "Shadowforge Ruffian" } }, { zone = "Badlands", from = { "Shadowforge Surveyor", "Shadowforge Ruffian", "Shadowforge Digger" } } } },
       },
     },
     {
@@ -3111,7 +3112,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring an Undamaged Venom Sac to Apothecary Lydon in Tarren Mill.",
       objectives = {
-        { type = "item", item = 9322, itemName = "Undamaged Venom Sac", count = 1, questItem = true, where = { { zone = "The Hinterlands", from = { "Witherbark Broodguard" } } } },
+        { type = "item", item = 9322, itemName = "Undamaged Venom Sac", count = 1, questOnly = true, where = { { zone = "The Hinterlands", from = { "Witherbark Broodguard" } } } },
       },
     },
     {
@@ -3202,8 +3203,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Recover shards and fragments of the pylons, found guarded at the Magram and Gelkis villages. Return them to Mordent Evenshade.",
       objectives = {
-        { type = "item", item = 255656, itemName = "Pylon Fragment", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
-        { type = "item", item = 255657, itemName = "Pylon Shard", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255656, itemName = "Pylon Fragment", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255657, itemName = "Pylon Shard", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
       },
     },
     {
@@ -3295,7 +3296,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 10 Shadowshard Fragments from Maraudon and return them to Archmage Tervosh in Theramore on the coast of Dustwallow Marsh.",
       objectives = {
-        { type = "item", item = 17756, itemName = "Shadowshard Fragment", count = 10, questItem = true, where = { { zone = "Desolace", from = { "Shadowshard Rumbler", "Shadowshard Smasher" } } } },
+        { type = "item", item = 17756, itemName = "Shadowshard Fragment", count = 10, questOnly = true, where = { { zone = "Desolace", from = { "Shadowshard Rumbler", "Shadowshard Smasher" } } } },
       },
     },
     {
@@ -3321,7 +3322,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Fill the Coated Cerulean Vial at the orange crystal pool in Maraudon. Use the Filled Cerulean Vial on the Vylestem Vines to force the corrupted Noxxious Scion to emerge. Heal 8 plants by killing these Noxxious Scion, then return to Talendria in Nijel's Point.",
       objectives = {
-        { type = "item", item = 17696, itemName = "Filled Cerulean Vial", count = 1, questItem = true, where = { { zone = "Desolace", from = { "Maraudon Orange Crystal Pool" } } } },
+        { type = "item", item = 17696, itemName = "Filled Cerulean Vial", count = 1, questOnly = true, where = { { zone = "Desolace", from = { "Maraudon Orange Crystal Pool" } } } },
       },
     },
     {
@@ -3401,8 +3402,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Recover shards and fragments of the pylons, found guarded at the Magram and Gelkis villages. Return them to Mordent Evenshade.",
       objectives = {
-        { type = "item", item = 255656, itemName = "Pylon Fragment", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
-        { type = "item", item = 255657, itemName = "Pylon Shard", questItem = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255656, itemName = "Pylon Fragment", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
+        { type = "item", item = 255657, itemName = "Pylon Shard", questOnly = true, where = { { zone = "Desolace", from = { "Pylon Shard" } } } },
       },
     },
     {
@@ -3494,7 +3495,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 10 Shadowshard Fragments from Maraudon and return them to Uthel'nay in Orgrimmar.",
       objectives = {
-        { type = "item", item = 17756, itemName = "Shadowshard Fragment", count = 10, questItem = true, where = { { zone = "Desolace", from = { "Shadowshard Rumbler", "Shadowshard Smasher" } } } },
+        { type = "item", item = 17756, itemName = "Shadowshard Fragment", count = 10, questOnly = true, where = { { zone = "Desolace", from = { "Shadowshard Rumbler", "Shadowshard Smasher" } } } },
       },
     },
     {
@@ -3520,7 +3521,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Fill the Coated Cerulean Vial at the orange crystal pool in Maraudon. Use the Filled Cerulean Vial on the Vylestem Vines to force the corrupted Noxxious Scion to emerge. Heal 8 plants by killing these Noxxious Scion, then return to Vark Battlescar in Shadowprey Village.",
       objectives = {
-        { type = "item", item = 17696, itemName = "Filled Cerulean Vial", count = 1, questItem = true, where = { { zone = "Desolace", from = { "Maraudon Orange Crystal Pool" } } } },
+        { type = "item", item = 17696, itemName = "Filled Cerulean Vial", count = 1, questOnly = true, where = { { zone = "Desolace", from = { "Maraudon Orange Crystal Pool" } } } },
       },
     },
     {
@@ -3644,7 +3645,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Ancient Egg to Yeh'kinya in Tanaris.",
       objectives = {
-        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
+        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
       },
     },
     {
@@ -3703,9 +3704,9 @@ goals[#goals + 1] = {
       },
       objectiveText = "Rhapsody Shindigger in The Hinterlands wants you to bring him 3 Roc Gizzards, 3 Groddoc Livers and 3 Ironfur Livers.",
       objectives = {
-        { type = "item", item = 6257, itemName = "Roc Gizzard", count = 3, questItem = true, where = { { zone = "Tanaris", from = { "Roc", "Fire Roc", "Searing Roc" } } } },
-        { type = "item", item = 6258, itemName = "Ironfur Liver", count = 3, questItem = true, where = { { zone = "Feralas", from = { "Ironfur Bear", "Grizzled Ironfur Bear", "Ironfur Patriarch" } } } },
-        { type = "item", item = 6259, itemName = "Groddoc Liver", count = 3, questItem = true, where = { { zone = "Feralas", from = { "Groddoc Ape", "Groddoc Thunderer" } } } },
+        { type = "item", item = 6257, itemName = "Roc Gizzard", count = 3, questOnly = true, where = { { zone = "Tanaris", from = { "Roc", "Fire Roc", "Searing Roc" } } } },
+        { type = "item", item = 6258, itemName = "Ironfur Liver", count = 3, questOnly = true, where = { { zone = "Feralas", from = { "Ironfur Bear", "Grizzled Ironfur Bear", "Ironfur Patriarch" } } } },
+        { type = "item", item = 6259, itemName = "Groddoc Liver", count = 3, questOnly = true, where = { { zone = "Feralas", from = { "Groddoc Ape", "Groddoc Thunderer" } } } },
       },
     },
     {
@@ -3731,7 +3732,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Gather 10 Atal'ai Tablets for Brohann Caskbelly in Stormwind.",
       objectives = {
-        { type = "item", item = 6288, itemName = "Atal'ai Tablet", count = 10, questItem = true, where = { { zone = "Swamp of Sorrows", from = { "Atal'ai Tablet" } } } },
+        { type = "item", item = 6288, itemName = "Atal'ai Tablet", count = 10, questOnly = true, where = { { zone = "Swamp of Sorrows", from = { "Atal'ai Tablet" } } } },
       },
     },
     {
@@ -3757,7 +3758,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Retrieve the Stone Circle from Marvon Rivetseeker's workshop in Ratchet.",
       objectives = {
-        { type = "item", item = 10556, itemName = "Stone Circle", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Marvon's Chest" } } } },
+        { type = "item", item = 10556, itemName = "Stone Circle", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Marvon's Chest" } } } },
       },
     },
     {
@@ -3796,7 +3797,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 15 Bloodpetals and return to Muigin.",
       objectives = {
-        { type = "item", item = 11316, itemName = "Bloodpetal", count = 15, questItem = true, where = { { zone = "Un'Goro Crater", from = { "Bloodpetal Lasher", "Bloodpetal Flayer", "Bloodpetal Thresher" } } } },
+        { type = "item", item = 11316, itemName = "Bloodpetal", count = 15, questOnly = true, where = { { zone = "Un'Goro Crater", from = { "Bloodpetal Lasher", "Bloodpetal Flayer", "Bloodpetal Thresher" } } } },
       },
     },
     {
@@ -3930,7 +3931,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 10 Encoded Fragments to Archmage Xylem in Azshara.",
       objectives = {
-        { type = "item", item = 20023, itemName = "Encoded Fragment", count = 10, questItem = true, where = { { zone = "Azshara", from = { "Forest Ooze", "Thunderhead Stagwing", "Thunderhead Skystormer" } } } },
+        { type = "item", item = 20023, itemName = "Encoded Fragment", count = 10, questOnly = true, where = { { zone = "Azshara", from = { "Forest Ooze", "Thunderhead Stagwing", "Thunderhead Skystormer" } } } },
       },
     },
     {
@@ -3956,7 +3957,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 10 Glittering Dust to Archmage Xylem.",
       objectives = {
-        { type = "item", item = 20028, itemName = "Glittering Dust", count = 10, questItem = true, where = { { zone = "Azshara", from = { "Blood Elf Surveyor", "Blood Elf Reclaimer" } } } },
+        { type = "item", item = 20028, itemName = "Glittering Dust", count = 10, questOnly = true, where = { { zone = "Azshara", from = { "Blood Elf Surveyor", "Blood Elf Reclaimer" } } } },
       },
     },
     {
@@ -3971,7 +3972,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 6 Enchanted Coral and return them to Archmage Xylem.",
       objectives = {
-        { type = "item", item = 20029, itemName = "Enchanted Coral", count = 6, questItem = true, where = { { zone = "Azshara", from = { "Spitelash Siren" } } } },
+        { type = "item", item = 20029, itemName = "Enchanted Coral", count = 6, questOnly = true, where = { { zone = "Azshara", from = { "Spitelash Siren" } } } },
       },
     },
     {
@@ -4015,7 +4016,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Acquire 4 Healthy Courser Glands and bring them to Ogtinc in Azshara. Ogtinc resides atop the cliffs northeast the Ruins of Eldarath.",
       objectives = {
-        { type = "item", item = 20027, itemName = "Healthy Courser Gland", count = 4, questItem = true, where = { { zone = "Azshara", from = { "Mosshoof Courser" } } } },
+        { type = "item", item = 20027, itemName = "Healthy Courser Gland", count = 4, questOnly = true, where = { { zone = "Azshara", from = { "Mosshoof Courser" } } } },
       },
     },
     {
@@ -4277,7 +4278,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Fel'zerul in Stonard wants you to gather 10 Atal'ai Artifacts.",
       objectives = {
-        { type = "item", item = 6175, itemName = "Atal'ai Artifact", count = 10, questItem = true, where = { { zone = "Swamp of Sorrows", from = { "Atal'ai Artifact" } } } },
+        { type = "item", item = 6175, itemName = "Atal'ai Artifact", count = 10, questOnly = true, where = { { zone = "Swamp of Sorrows", from = { "Atal'ai Artifact" } } } },
       },
     },
     {
@@ -4358,7 +4359,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Ancient Egg to Yeh'kinya in Tanaris.",
       objectives = {
-        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
+        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
       },
     },
     {
@@ -4395,7 +4396,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Retrieve the Stone Circle from Marvon Rivetseeker's workshop in Ratchet.",
       objectives = {
-        { type = "item", item = 10556, itemName = "Stone Circle", count = 1, questItem = true, where = { { zone = "The Barrens", from = { "Marvon's Chest" } } } },
+        { type = "item", item = 10556, itemName = "Stone Circle", count = 1, questOnly = true, where = { { zone = "The Barrens", from = { "Marvon's Chest" } } } },
       },
     },
     {
@@ -4560,7 +4561,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 10 Encoded Fragments to Archmage Xylem in Azshara.",
       objectives = {
-        { type = "item", item = 20023, itemName = "Encoded Fragment", count = 10, questItem = true, where = { { zone = "Azshara", from = { "Forest Ooze", "Thunderhead Stagwing", "Thunderhead Skystormer" } } } },
+        { type = "item", item = 20023, itemName = "Encoded Fragment", count = 10, questOnly = true, where = { { zone = "Azshara", from = { "Forest Ooze", "Thunderhead Stagwing", "Thunderhead Skystormer" } } } },
       },
     },
     {
@@ -4586,7 +4587,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 10 Glittering Dust to Archmage Xylem.",
       objectives = {
-        { type = "item", item = 20028, itemName = "Glittering Dust", count = 10, questItem = true, where = { { zone = "Azshara", from = { "Blood Elf Surveyor", "Blood Elf Reclaimer" } } } },
+        { type = "item", item = 20028, itemName = "Glittering Dust", count = 10, questOnly = true, where = { { zone = "Azshara", from = { "Blood Elf Surveyor", "Blood Elf Reclaimer" } } } },
       },
     },
     {
@@ -4601,7 +4602,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 6 Enchanted Coral and return them to Archmage Xylem.",
       objectives = {
-        { type = "item", item = 20029, itemName = "Enchanted Coral", count = 6, questItem = true, where = { { zone = "Azshara", from = { "Spitelash Siren" } } } },
+        { type = "item", item = 20029, itemName = "Enchanted Coral", count = 6, questOnly = true, where = { { zone = "Azshara", from = { "Spitelash Siren" } } } },
       },
     },
     {
@@ -4643,7 +4644,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Acquire 4 Healthy Courser Glands and bring them to Ogtinc in Azshara. Ogtinc resides atop the cliffs northeast the Ruins of Eldarath.",
       objectives = {
-        { type = "item", item = 20027, itemName = "Healthy Courser Gland", count = 4, questItem = true, where = { { zone = "Azshara", from = { "Mosshoof Courser" } } } },
+        { type = "item", item = 20027, itemName = "Healthy Courser Gland", count = 4, questOnly = true, where = { { zone = "Azshara", from = { "Mosshoof Courser" } } } },
       },
     },
     {
@@ -5295,8 +5296,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 4 Hearts of Flame and 4 globes of Golem Oil and return the items to Kalaran Windblade.",
       objectives = {
-        { type = "item", item = 10509, itemName = "Heart of Flame", questItem = true, where = { { zone = "Searing Gorge", from = { "Inferno Elemental", "Blazing Elemental", "Magma Elemental" } } } },
-        { type = "item", item = 10511, itemName = "Golem Oil", count = 1, questItem = true, where = { { zone = "Searing Gorge", from = { "Magma Elemental", "Tempered War Golem", "Heavy War Golem" } } } },
+        { type = "item", item = 10509, itemName = "Heart of Flame", questOnly = true, where = { { zone = "Searing Gorge", from = { "Inferno Elemental", "Blazing Elemental", "Magma Elemental" } } } },
+        { type = "item", item = 10511, itemName = "Golem Oil", count = 1, questOnly = true, where = { { zone = "Searing Gorge", from = { "Magma Elemental", "Tempered War Golem", "Heavy War Golem" } } } },
       },
     },
     {
@@ -5311,7 +5312,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Thorium Plated Daggers to Kalaran Windblade.",
       objectives = {
-        { type = "item", item = 10551, itemName = "Thorium Plated Dagger", count = 8, questItem = true, where = { { zone = "Searing Gorge", from = { "Dark Iron Geologist", "Dark Iron Steamsmith", "Slave Worker" } } } },
+        { type = "item", item = 10551, itemName = "Thorium Plated Dagger", count = 8, questOnly = true, where = { { zone = "Searing Gorge", from = { "Dark Iron Geologist", "Dark Iron Steamsmith", "Slave Worker" } } } },
       },
     },
     {
@@ -5326,7 +5327,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find and return a Symbol of Ragnaros to Kalaran Windblade.",
       objectives = {
-        { type = "item", item = 10552, itemName = "Symbol of Ragnaros", count = 1, questItem = true, where = { { zone = "Searing Gorge", from = { "Twilight Dark Shaman", "Twilight Fire Guard", "Twilight Geomancer" } } } },
+        { type = "item", item = 10552, itemName = "Symbol of Ragnaros", count = 1, questOnly = true, where = { { zone = "Searing Gorge", from = { "Twilight Dark Shaman", "Twilight Fire Guard", "Twilight Geomancer" } } } },
       },
     },
     {
@@ -5633,7 +5634,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to Blackrock Depths and recover 10 Essence of the Elements. Your first inclination is to search the golems and golem makers. You remember Vivian Lagrave also muttering something about elementals.",
       objectives = {
-        { type = "item", item = 11129, itemName = "Essence of the Elements", count = 10, questItem = true, where = { { zone = "Searing Gorge", from = { "Overmaster Pyron", "Scald" } }, { zone = "Eastern Kingdoms", from = { "Overmaster Pyron" } } } },
+        { type = "item", item = 11129, itemName = "Essence of the Elements", count = 10, questOnly = true, where = { { zone = "Searing Gorge", from = { "Overmaster Pyron", "Scald" } }, { zone = "Eastern Kingdoms", from = { "Overmaster Pyron" } } } },
       },
     },
     {
@@ -5731,8 +5732,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 4 Hearts of Flame and 4 globes of Golem Oil and return the items to Kalaran Windblade.",
       objectives = {
-        { type = "item", item = 10509, itemName = "Heart of Flame", questItem = true, where = { { zone = "Searing Gorge", from = { "Inferno Elemental", "Blazing Elemental", "Magma Elemental" } } } },
-        { type = "item", item = 10511, itemName = "Golem Oil", count = 1, questItem = true, where = { { zone = "Searing Gorge", from = { "Magma Elemental", "Tempered War Golem", "Heavy War Golem" } } } },
+        { type = "item", item = 10509, itemName = "Heart of Flame", questOnly = true, where = { { zone = "Searing Gorge", from = { "Inferno Elemental", "Blazing Elemental", "Magma Elemental" } } } },
+        { type = "item", item = 10511, itemName = "Golem Oil", count = 1, questOnly = true, where = { { zone = "Searing Gorge", from = { "Magma Elemental", "Tempered War Golem", "Heavy War Golem" } } } },
       },
     },
     {
@@ -5747,7 +5748,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Thorium Plated Daggers to Kalaran Windblade.",
       objectives = {
-        { type = "item", item = 10551, itemName = "Thorium Plated Dagger", count = 8, questItem = true, where = { { zone = "Searing Gorge", from = { "Dark Iron Geologist", "Dark Iron Steamsmith", "Slave Worker" } } } },
+        { type = "item", item = 10551, itemName = "Thorium Plated Dagger", count = 8, questOnly = true, where = { { zone = "Searing Gorge", from = { "Dark Iron Geologist", "Dark Iron Steamsmith", "Slave Worker" } } } },
       },
     },
     {
@@ -5762,7 +5763,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find and return a Symbol of Ragnaros to Kalaran Windblade.",
       objectives = {
-        { type = "item", item = 10552, itemName = "Symbol of Ragnaros", count = 1, questItem = true, where = { { zone = "Searing Gorge", from = { "Twilight Dark Shaman", "Twilight Fire Guard", "Twilight Geomancer" } } } },
+        { type = "item", item = 10552, itemName = "Symbol of Ragnaros", count = 1, questOnly = true, where = { { zone = "Searing Gorge", from = { "Twilight Dark Shaman", "Twilight Fire Guard", "Twilight Geomancer" } } } },
       },
     },
     {
@@ -5859,7 +5860,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Venture to the Burning Steppes and recover 10 Fractured Elemental Shards for Hierophant Theodora Mulvadania. You recall Theodora mentioning the golems and elementals of that region as being a source for these shards.",
       objectives = {
-        { type = "item", item = 11266, itemName = "Fractured Elemental Shard", count = 10, questItem = true, where = { { zone = "Burning Steppes", from = { "Greater Obsidian Elemental", "War Reaver", "Malfunctioning Reaver" } } } },
+        { type = "item", item = 11266, itemName = "Fractured Elemental Shard", count = 10, questOnly = true, where = { { zone = "Burning Steppes", from = { "Greater Obsidian Elemental", "War Reaver", "Malfunctioning Reaver" } } } },
       },
     },
     {
@@ -5983,7 +5984,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Ancient Egg to Yeh'kinya in Tanaris.",
       objectives = {
-        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
+        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
       },
     },
     {
@@ -6009,8 +6010,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Third and Fourth Mosh'aru Tablets to Prospector Ironboot in Tanaris.",
       objectives = {
-        { type = "item", item = 12411, itemName = "Third Mosh'aru Tablet", questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Third Mosh'aru Tablet" } } } },
-        { type = "item", item = 12412, itemName = "Fourth Mosh'aru Tablet", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Fourth Mosh'aru Tablet" } } } },
+        { type = "item", item = 12411, itemName = "Third Mosh'aru Tablet", questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Third Mosh'aru Tablet" } } } },
+        { type = "item", item = 12412, itemName = "Fourth Mosh'aru Tablet", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Fourth Mosh'aru Tablet" } } } },
       },
     },
     {
@@ -6201,7 +6202,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Broodling Essence and the Draco-Incarcinatrix 900 to Tinkee Steamboil at the Flame Crest in the Burning Steppes.",
       objectives = {
-        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questItem = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
+        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questOnly = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
       },
     },
     {
@@ -6227,7 +6228,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Uncracked Chillwind Horns to Felnok Steelspring.",
       objectives = {
-        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questItem = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
+        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questOnly = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
       },
     },
     {
@@ -6288,7 +6289,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Wyrmbog in Dustwallow Marsh. Find the ancient drake, Emberstrife and beat him without mercy until his will is broken. It is at that moment which you must place the Unforged Seal of Ascension before the great beast. You must then be quick to use the Orb of Draconic Energy on his weakened form and claim dominion over his mental faculties. Control the beast and force the Flames of the Black Dragonflight upon the Unforged Seal of Ascension!",
       objectives = {
-        { type = "item", item = 12324, itemName = "Forged Seal of Ascension", count = 1, questItem = true, where = { { zone = "Dustwallow Marsh", from = { "Forged Seal of Ascension" } } } },
+        { type = "item", item = 12324, itemName = "Forged Seal of Ascension", count = 1, questOnly = true, where = { { zone = "Dustwallow Marsh", from = { "Forged Seal of Ascension" } } } },
       },
     },
     {
@@ -6423,7 +6424,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Ancient Egg to Yeh'kinya in Tanaris.",
       objectives = {
-        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
+        { type = "item", item = 12402, itemName = "Ancient Egg", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Ancient Egg" } }, { zone = "The Hinterlands", from = { "Ancient Egg" } } } },
       },
     },
     {
@@ -6449,8 +6450,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring the Third and Fourth Mosh'aru Tablets to Prospector Ironboot in Tanaris.",
       objectives = {
-        { type = "item", item = 12411, itemName = "Third Mosh'aru Tablet", questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Third Mosh'aru Tablet" } } } },
-        { type = "item", item = 12412, itemName = "Fourth Mosh'aru Tablet", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Fourth Mosh'aru Tablet" } } } },
+        { type = "item", item = 12411, itemName = "Third Mosh'aru Tablet", questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Third Mosh'aru Tablet" } } } },
+        { type = "item", item = 12412, itemName = "Fourth Mosh'aru Tablet", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Fourth Mosh'aru Tablet" } } } },
       },
     },
     {
@@ -6531,7 +6532,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Slay Highlord Omokk, War Master Voone, and Overlord Wyrmthalak. Recover Important Blackrock Documents. Return to Warlord Goretooth in Kargath when the mission has been accomplished.",
       objectives = {
-        { type = "item", item = 12562, itemName = "Important Blackrock Documents", count = 1, questItem = true, where = { { zone = "Redridge Mountains", from = { "Singe" } } } },
+        { type = "item", item = 12562, itemName = "Important Blackrock Documents", count = 1, questOnly = true, where = { { zone = "Redridge Mountains", from = { "Singe" } } } },
       },
     },
     {
@@ -6711,7 +6712,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Broodling Essence and the Draco-Incarcinatrix 900 to Tinkee Steamboil at the Flame Crest in the Burning Steppes.",
       objectives = {
-        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questItem = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
+        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questOnly = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
       },
     },
     {
@@ -6737,7 +6738,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Uncracked Chillwind Horns to Felnok Steelspring.",
       objectives = {
-        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questItem = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
+        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questOnly = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
       },
     },
     {
@@ -6798,7 +6799,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Wyrmbog in Dustwallow Marsh. Find the ancient drake, Emberstrife and beat him without mercy until his will is broken. It is at that moment which you must place the Unforged Seal of Ascension before the great beast. You must then be quick to use the Orb of Draconic Energy on his weakened form and claim dominion over his mental faculties. Control the beast and force the Flames of the Black Dragonflight upon the Unforged Seal of Ascension!",
       objectives = {
-        { type = "item", item = 12324, itemName = "Forged Seal of Ascension", count = 1, questItem = true, where = { { zone = "Dustwallow Marsh", from = { "Forged Seal of Ascension" } } } },
+        { type = "item", item = 12324, itemName = "Forged Seal of Ascension", count = 1, questOnly = true, where = { { zone = "Dustwallow Marsh", from = { "Forged Seal of Ascension" } } } },
       },
     },
     {
@@ -7061,7 +7062,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to Silithus and search for a Reliquary of Purity within the ruins of Southwind Village. If you are able to find it, return with it to Rabine Saturna in Nighthaven, Moonglade.",
       objectives = {
-        { type = "item", item = 22201, itemName = "Reliquary of Purity", count = 1, questItem = true, where = { { zone = "Silithus", from = { "Dusty Reliquary" } } } },
+        { type = "item", item = 22201, itemName = "Reliquary of Purity", count = 1, questOnly = true, where = { { zone = "Silithus", from = { "Dusty Reliquary" } } } },
       },
     },
     {
@@ -7520,7 +7521,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to Silithus and search for a Reliquary of Purity within the ruins of Southwind Village. If you are able to find it, return with it to Rabine Saturna in Nighthaven, Moonglade.",
       objectives = {
-        { type = "item", item = 22201, itemName = "Reliquary of Purity", count = 1, questItem = true, where = { { zone = "Silithus", from = { "Dusty Reliquary" } } } },
+        { type = "item", item = 22201, itemName = "Reliquary of Purity", count = 1, questOnly = true, where = { { zone = "Silithus", from = { "Dusty Reliquary" } } } },
       },
     },
     {
@@ -7766,7 +7767,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Broodling Essence and the Draco-Incarcinatrix 900 to Tinkee Steamboil at the Flame Crest in the Burning Steppes.",
       objectives = {
-        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questItem = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
+        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questOnly = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
       },
     },
     {
@@ -7792,7 +7793,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Uncracked Chillwind Horns to Felnok Steelspring.",
       objectives = {
-        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questItem = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
+        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questOnly = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
       },
     },
     {
@@ -7873,7 +7874,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Arathi Highlands, to the ruins of Stromgarde. Search Stromgarde for a Keepsake of Remembrance. If you find such an item, return with it to Magistrate Marduke.",
       objectives = {
-        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
+        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
       },
     },
     {
@@ -7976,7 +7977,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Confront Ulathek, then bring The Traitor's Heart to Lord Banehollow in Jaedenar.",
       objectives = {
-        { type = "item", item = 18719, itemName = "The Traitor's Heart", count = 1, questItem = true, where = { { zone = "Felwood", from = { "Ulathek" } } } },
+        { type = "item", item = 18719, itemName = "The Traitor's Heart", count = 1, questOnly = true, where = { { zone = "Felwood", from = { "Ulathek" } } } },
       },
     },
     {
@@ -8207,7 +8208,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Broodling Essence and the Draco-Incarcinatrix 900 to Tinkee Steamboil at the Flame Crest in the Burning Steppes.",
       objectives = {
-        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questItem = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
+        { type = "item", item = 12283, itemName = "Broodling Essence", count = 8, questOnly = true, where = { { zone = "Burning Steppes", from = { "Broodling Essence" } } } },
       },
     },
     {
@@ -8233,7 +8234,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 8 Uncracked Chillwind Horns to Felnok Steelspring.",
       objectives = {
-        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questItem = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
+        { type = "item", item = 12444, itemName = "Uncracked Chillwind Horn", count = 8, questOnly = true, where = { { zone = "Winterspring", from = { "Fledgling Chillwind", "Chillwind Chimaera", "Chillwind Ravager" } } } },
       },
     },
     {
@@ -8314,7 +8315,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Arathi Highlands, to the ruins of Stromgarde. Search Stromgarde for a Keepsake of Remembrance. If you find such an item, return with it to Magistrate Marduke.",
       objectives = {
-        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
+        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
       },
     },
     {
@@ -8417,7 +8418,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Confront Ulathek, then bring The Traitor's Heart to Lord Banehollow in Jaedenar.",
       objectives = {
-        { type = "item", item = 18719, itemName = "The Traitor's Heart", count = 1, questItem = true, where = { { zone = "Felwood", from = { "Ulathek" } } } },
+        { type = "item", item = 18719, itemName = "The Traitor's Heart", count = 1, questOnly = true, where = { { zone = "Felwood", from = { "Ulathek" } } } },
       },
     },
     {
@@ -8521,7 +8522,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Seek out the Carrion Grubs and Devourers of the region. Slay them and harvest their meat. Return to Tirion Fordring when you have gathered 15 Slabs of Carrion Worm Meat.",
       objectives = {
-        { type = "item", item = 13853, itemName = "Slab of Carrion Worm Meat", questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Carrion Grub", "Carrion Devourer" } } } },
+        { type = "item", item = 13853, itemName = "Slab of Carrion Worm Meat", questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Carrion Grub", "Carrion Devourer" } } } },
       },
     },
     {
@@ -8547,7 +8548,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Undercroft - at the southernmost section of the Eastern Plaguelands - and recover Taelan's Hammer. Return to Tirion Fordring upon completion of your objective.",
       objectives = {
-        { type = "item", item = 14613, itemName = "Taelan's Hammer", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Mercutio Filthgorger" } } } },
+        { type = "item", item = 14613, itemName = "Taelan's Hammer", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Mercutio Filthgorger" } } } },
       },
     },
     {
@@ -8562,7 +8563,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to Northdale, in the northeastern region of the Eastern Plaguelands, and recover the Symbol of Lost Honor. Return to Tirion Fordring upon completion of your objective.",
       objectives = {
-        { type = "item", item = 14625, itemName = "Symbol of Lost Honor", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Symbol of Lost Honor" } } } },
+        { type = "item", item = 14625, itemName = "Symbol of Lost Honor", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Symbol of Lost Honor" } } } },
       },
     },
     {
@@ -8742,7 +8743,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Arathi Highlands, to the ruins of Stromgarde. Search Stromgarde for a Keepsake of Remembrance. If you find such an item, return with it to Magistrate Marduke.",
       objectives = {
-        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
+        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
       },
     },
     {
@@ -8779,7 +8780,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Acquire 15 Winterspring Blood Samples and 20 gold and bring them along with a set of Wildheart Bracers to Deliana in Ironforge.",
       objectives = {
-        { type = "item", item = 21928, itemName = "Winterspring Blood Sample", count = 15, questItem = true, where = { { zone = "Winterspring", from = { "Frostsaber Cub", "Frostsaber", "Frostsaber Stalker" } } } },
+        { type = "item", item = 21928, itemName = "Winterspring Blood Sample", count = 15, questOnly = true, where = { { zone = "Winterspring", from = { "Frostsaber Cub", "Frostsaber", "Frostsaber Stalker" } } } },
       },
     },
     {
@@ -8805,7 +8806,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Return to Mux Manascrambler in Gadgetzan with 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash and 40 gold.",
       objectives = {
-        { type = "item", item = 22338, itemName = "Volcanic Ash", count = 25, questItem = true, where = { { zone = "Burning Steppes", from = { "Volcanic Ash" } } } },
+        { type = "item", item = 22338, itemName = "Volcanic Ash", count = 25, questOnly = true, where = { { zone = "Burning Steppes", from = { "Volcanic Ash" } } } },
       },
     },
     {
@@ -8820,9 +8821,9 @@ goals[#goals + 1] = {
       },
       objectiveText = "Use the Ectoplasmic Distiller near incorporeal undead to collect 12 Scorched Ectoplasms in Silithus, 12 Frozen Ectoplasms in Winterspring and 12 Stable Ectoplasms in the Eastern Plaguelands. Bring them along with the Ectoplasmic Distiller back to Mux Manascrambler in Gadgetzan.",
       objectives = {
-        { type = "item", item = 21935, itemName = "Stable Ectoplasm", count = 12, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Unseen Servant", "Torn Screamer", "Hate Shrieker" } } } },
-        { type = "item", item = 21936, itemName = "Frozen Ectoplasm", count = 12, questItem = true, where = { { zone = "Winterspring", from = { "Anguished Highborne", "Suffering Highborne" } } } },
-        { type = "item", item = 21937, itemName = "Scorched Ectoplasm", count = 12, questItem = true, where = { { zone = "Silithus", from = { "Tortured Sentinel", "Tortured Druid" } } } },
+        { type = "item", item = 21935, itemName = "Stable Ectoplasm", count = 12, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Unseen Servant", "Torn Screamer", "Hate Shrieker" } } } },
+        { type = "item", item = 21936, itemName = "Frozen Ectoplasm", count = 12, questOnly = true, where = { { zone = "Winterspring", from = { "Anguished Highborne", "Suffering Highborne" } } } },
+        { type = "item", item = 21937, itemName = "Scorched Ectoplasm", count = 12, questOnly = true, where = { { zone = "Silithus", from = { "Tortured Sentinel", "Tortured Druid" } } } },
       },
     },
     {
@@ -8837,7 +8838,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find Magma Lord Bokk in the Burning Steppes, obtain his Magma Core and bring it to Mux Manascrambler in Gadgetzan.",
       objectives = {
-        { type = "item", item = 21938, itemName = "Magma Core", count = 1, questItem = true, where = { { zone = "Burning Steppes", from = { "Magma Lord Bokk" } } } },
+        { type = "item", item = 21938, itemName = "Magma Core", count = 1, questOnly = true, where = { { zone = "Burning Steppes", from = { "Magma Lord Bokk" } } } },
       },
     },
     {
@@ -9059,7 +9060,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Seek out the Carrion Grubs and Devourers of the region. Slay them and harvest their meat. Return to Tirion Fordring when you have gathered 15 Slabs of Carrion Worm Meat.",
       objectives = {
-        { type = "item", item = 13853, itemName = "Slab of Carrion Worm Meat", questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Carrion Grub", "Carrion Devourer" } } } },
+        { type = "item", item = 13853, itemName = "Slab of Carrion Worm Meat", questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Carrion Grub", "Carrion Devourer" } } } },
       },
     },
     {
@@ -9085,7 +9086,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Undercroft - at the southernmost section of the Eastern Plaguelands - and recover Taelan's Hammer. Return to Tirion Fordring upon completion of your objective.",
       objectives = {
-        { type = "item", item = 14613, itemName = "Taelan's Hammer", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Mercutio Filthgorger" } } } },
+        { type = "item", item = 14613, itemName = "Taelan's Hammer", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Mercutio Filthgorger" } } } },
       },
     },
     {
@@ -9100,7 +9101,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to Northdale, in the northeastern region of the Eastern Plaguelands, and recover the Symbol of Lost Honor. Return to Tirion Fordring upon completion of your objective.",
       objectives = {
-        { type = "item", item = 14625, itemName = "Symbol of Lost Honor", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Symbol of Lost Honor" } } } },
+        { type = "item", item = 14625, itemName = "Symbol of Lost Honor", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Symbol of Lost Honor" } } } },
       },
     },
     {
@@ -9274,7 +9275,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the northern borders of the Eastern Plaguelands and recover the Quel'Thalas Registry. The item is somewhere in the Quel'Lithien lodge. You must also slay 8 Rangers, 8 Pathstriders, and 8 Woodsmen.",
       objectives = {
-        { type = "item", item = 15847, itemName = "Quel'Thalas Registry", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Quel'Thalas Registry" } } } },
+        { type = "item", item = 15847, itemName = "Quel'Thalas Registry", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Quel'Thalas Registry" } } } },
       },
     },
     {
@@ -9289,7 +9290,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find Duskwing and slay him. From the corpse, recover a Patch of Duskwing's Fur and return it to Nathanos Blightcaller. It is said that Duskwing roams the countryside to the north of Marris Stead.",
       objectives = {
-        { type = "item", item = 15850, itemName = "Patch of Duskwing's Fur", count = 1, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Duskwing" } } } },
+        { type = "item", item = 15850, itemName = "Patch of Duskwing's Fur", count = 1, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Duskwing" } } } },
       },
     },
     {
@@ -9363,7 +9364,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Travel to the Arathi Highlands, to the ruins of Stromgarde. Search Stromgarde for a Keepsake of Remembrance. If you find such an item, return with it to Magistrate Marduke.",
       objectives = {
-        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questItem = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
+        { type = "item", item = 13585, itemName = "Keepsake of Remembrance", count = 1, questOnly = true, where = { { zone = "Arathi Highlands", from = { "Keepsake of Remembrance" } } } },
       },
     },
     {
@@ -9400,7 +9401,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Acquire 15 Silithus Venom Samples and 20 gold and bring them along with a set of Wildheart Bracers to Mokvar in Orgrimmar.",
       objectives = {
-        { type = "item", item = 22381, itemName = "Silithus Venom Sample", count = 15, questItem = true, where = { { zone = "Silithus", from = { "Stonelash Scorpid", "Stonelash Pincer", "Stonelash Flayer" } } } },
+        { type = "item", item = 22381, itemName = "Silithus Venom Sample", count = 15, questOnly = true, where = { { zone = "Silithus", from = { "Stonelash Scorpid", "Stonelash Pincer", "Stonelash Flayer" } } } },
       },
     },
     {
@@ -9426,7 +9427,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Return to Mux Manascrambler in Gadgetzan with 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash and 40 gold.",
       objectives = {
-        { type = "item", item = 22338, itemName = "Volcanic Ash", count = 25, questItem = true, where = { { zone = "Burning Steppes", from = { "Volcanic Ash" } } } },
+        { type = "item", item = 22338, itemName = "Volcanic Ash", count = 25, questOnly = true, where = { { zone = "Burning Steppes", from = { "Volcanic Ash" } } } },
       },
     },
     {
@@ -9441,9 +9442,9 @@ goals[#goals + 1] = {
       },
       objectiveText = "Use the Ectoplasmic Distiller near incorporeal undead to collect 12 Scorched Ectoplasms in Silithus, 12 Frozen Ectoplasms in Winterspring and 12 Stable Ectoplasms in the Eastern Plaguelands. Bring them along with the Ectoplasmic Distiller back to Mux Manascrambler in Gadgetzan.",
       objectives = {
-        { type = "item", item = 21935, itemName = "Stable Ectoplasm", count = 12, questItem = true, where = { { zone = "Eastern Plaguelands", from = { "Unseen Servant", "Torn Screamer", "Hate Shrieker" } } } },
-        { type = "item", item = 21936, itemName = "Frozen Ectoplasm", count = 12, questItem = true, where = { { zone = "Winterspring", from = { "Anguished Highborne", "Suffering Highborne" } } } },
-        { type = "item", item = 21937, itemName = "Scorched Ectoplasm", count = 12, questItem = true, where = { { zone = "Silithus", from = { "Tortured Sentinel", "Tortured Druid" } } } },
+        { type = "item", item = 21935, itemName = "Stable Ectoplasm", count = 12, questOnly = true, where = { { zone = "Eastern Plaguelands", from = { "Unseen Servant", "Torn Screamer", "Hate Shrieker" } } } },
+        { type = "item", item = 21936, itemName = "Frozen Ectoplasm", count = 12, questOnly = true, where = { { zone = "Winterspring", from = { "Anguished Highborne", "Suffering Highborne" } } } },
+        { type = "item", item = 21937, itemName = "Scorched Ectoplasm", count = 12, questOnly = true, where = { { zone = "Silithus", from = { "Tortured Sentinel", "Tortured Druid" } } } },
       },
     },
     {
@@ -9458,7 +9459,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find Magma Lord Bokk in the Burning Steppes, obtain his Magma Core and bring it to Mux Manascrambler in Gadgetzan.",
       objectives = {
-        { type = "item", item = 21938, itemName = "Magma Core", count = 1, questItem = true, where = { { zone = "Burning Steppes", from = { "Magma Lord Bokk" } } } },
+        { type = "item", item = 21938, itemName = "Magma Core", count = 1, questOnly = true, where = { { zone = "Burning Steppes", from = { "Magma Lord Bokk" } } } },
       },
     },
     {
@@ -9760,7 +9761,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring Riptear's Heart to Deathguard Linnea.",
       objectives = {
-        { type = "item", item = 286326, itemName = "Riptear's Heart", count = 1, questItem = true, where = { { zone = "Tirisfal Glades", from = { "Riptear" } } } },
+        { type = "item", item = 286326, itemName = "Riptear's Heart", count = 1, questOnly = true, where = { { zone = "Tirisfal Glades", from = { "Riptear" } } } },
       },
     },
     {
@@ -9797,8 +9798,8 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 6 Grizzled Bear Hearts and 6 samples of Skittering Blood and deliver them to Master Apothecary Faranell in the Undercity.",
       objectives = {
-        { type = "item", item = 3253, itemName = "Grizzled Bear Heart", count = 6, questItem = true, where = { { zone = "Silverpine Forest", from = { "Ferocious Grizzled Bear", "Giant Grizzled Bear", "Old Vicejaw" } } } },
-        { type = "item", item = 3254, itemName = "Skittering Blood", count = 1, questItem = true, where = { { zone = "Silverpine Forest", from = { "Moss Stalker", "Mist Creeper", "Krethis Shadowspinner" } } } },
+        { type = "item", item = 3253, itemName = "Grizzled Bear Heart", count = 6, questOnly = true, where = { { zone = "Silverpine Forest", from = { "Ferocious Grizzled Bear", "Giant Grizzled Bear", "Old Vicejaw" } } } },
+        { type = "item", item = 3254, itemName = "Skittering Blood", count = 1, questOnly = true, where = { { zone = "Silverpine Forest", from = { "Moss Stalker", "Mist Creeper", "Krethis Shadowspinner" } } } },
       },
     },
     {
@@ -9813,7 +9814,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Retrieve Apothecary Berard's journal from Pyrewood Village and take it to Apothecary Renferrel at the Sepulcher.",
       objectives = {
-        { type = "item", item = 3255, itemName = "Berard's Journal", count = 1, questItem = true, where = { { zone = "Silverpine Forest", from = { "Berard's Bookshelf" } } } },
+        { type = "item", item = 3255, itemName = "Berard's Journal", count = 1, questOnly = true, where = { { zone = "Silverpine Forest", from = { "Berard's Bookshelf" } } } },
       },
     },
     {
@@ -9828,9 +9829,9 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 6 samples of Lake Creeper Moss, 6 samples of Lake Skulker Moss and a Hardened Tumor to Master Apothecary Faranell in the Undercity.",
       objectives = {
-        { type = "item", item = 3256, itemName = "Lake Skulker Moss", count = 1, questItem = true, where = { { zone = "Silverpine Forest", from = { "Lake Skulker", "Elder Lake Skulker" } } } },
-        { type = "item", item = 3257, itemName = "Lake Creeper Moss", count = 1, questItem = true, where = { { zone = "Silverpine Forest", from = { "Lake Creeper", "Elder Lake Creeper" } } } },
-        { type = "item", item = 3258, itemName = "Hardened Tumor", count = 1, questItem = true, where = { { zone = "Silverpine Forest", from = { "Vile Fin Shredder", "Vile Fin Tidehunter", "Vile Fin Oracle" } }, { zone = "Alterac Mountains", from = { "Vile Fin Shorecreeper" } } } },
+        { type = "item", item = 3256, itemName = "Lake Skulker Moss", count = 1, questOnly = true, where = { { zone = "Silverpine Forest", from = { "Lake Skulker", "Elder Lake Skulker" } } } },
+        { type = "item", item = 3257, itemName = "Lake Creeper Moss", count = 1, questOnly = true, where = { { zone = "Silverpine Forest", from = { "Lake Creeper", "Elder Lake Creeper" } } } },
+        { type = "item", item = 3258, itemName = "Hardened Tumor", count = 1, questOnly = true, where = { { zone = "Silverpine Forest", from = { "Vile Fin Shredder", "Vile Fin Tidehunter", "Vile Fin Oracle" } }, { zone = "Alterac Mountains", from = { "Vile Fin Shorecreeper" } } } },
       },
     },
     {
@@ -9889,7 +9890,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect a Toxic Skullcap from Tawny Grisette in the Trade Quarter, Blisterweed near the Herbalism Trainer, and Essence of Agony from the poison vendor in the Rogues' Quarter for Master Apothecary Faranell in Undercity.",
       objectives = {
-        { type = "item", item = 281300, itemName = "Blisterweed", count = 1, questItem = true, where = { { zone = "Undercity", from = { "Blisterweed" } } } },
+        { type = "item", item = 281300, itemName = "Blisterweed", count = 1, questOnly = true, where = { { zone = "Undercity", from = { "Blisterweed" } } } },
       },
     },
     {
@@ -9952,7 +9953,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring Rethiel the Greenwarden 9 Crude Flints.",
       objectives = {
-        { type = "item", item = 2611, itemName = "Crude Flint", count = 9, questItem = true, where = { { zone = "Wetlands", from = { "Mosshide Mistweaver", "Mosshide Fenrunner", "Mosshide Trapper" } } } },
+        { type = "item", item = 2611, itemName = "Crude Flint", count = 9, questOnly = true, where = { { zone = "Wetlands", from = { "Mosshide Mistweaver", "Mosshide Fenrunner", "Mosshide Trapper" } } } },
       },
     },
     {
@@ -9982,7 +9983,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Kill a Highland Horror within Excavation Sites and bring its root core to Rethiel the Greenwarden in the Wetlands.",
       objectives = {
-        { type = "item", item = 270180, itemName = "Horrible Rootcore", questItem = true, where = { { zone = "Wetlands", from = { "Highland Horror" } } } },
+        { type = "item", item = 270180, itemName = "Horrible Rootcore", questOnly = true, where = { { zone = "Wetlands", from = { "Highland Horror" } } } },
       },
     },
     {
@@ -10074,7 +10075,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Obtain 4 Young Crocolisk Skins for James Halloran in Menethil Harbor.",
       objectives = {
-        { type = "item", item = 3397, itemName = "Young Crocolisk Skin", count = 4, questItem = true, where = { { zone = "Wetlands", from = { "Young Wetlands Crocolisk" } } } },
+        { type = "item", item = 3397, itemName = "Young Crocolisk Skin", count = 4, questOnly = true, where = { { zone = "Wetlands", from = { "Young Wetlands Crocolisk" } } } },
       },
     },
     {
@@ -10251,10 +10252,10 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find the traitors and recover their artifacts, then return to Magus Voidglare in Tarren Mill.",
       objectives = {
-        { type = "item", item = 3688, itemName = "Bloodstone Oval", questItem = true, where = { { zone = "Alterac Mountains", from = { "Kegan Darkmar" } }, { zone = "Hillsbrad Foothills", from = { "Kegan Darkmar" } } } },
-        { type = "item", item = 3689, itemName = "Bloodstone Marble", questItem = true, where = { { zone = "Alterac Mountains", from = { "Ricter" } }, { zone = "Hillsbrad Foothills", from = { "Ricter" } } } },
-        { type = "item", item = 3690, itemName = "Bloodstone Shard", questItem = true, where = { { zone = "Alterac Mountains", from = { "Alina" } }, { zone = "Hillsbrad Foothills", from = { "Alina" } } } },
-        { type = "item", item = 3691, itemName = "Bloodstone Wedge", questItem = true, where = { { zone = "Alterac Mountains", from = { "Dermot" } }, { zone = "Hillsbrad Foothills", from = { "Dermot" } } } },
+        { type = "item", item = 3688, itemName = "Bloodstone Oval", questOnly = true, where = { { zone = "Alterac Mountains", from = { "Kegan Darkmar" } }, { zone = "Hillsbrad Foothills", from = { "Kegan Darkmar" } } } },
+        { type = "item", item = 3689, itemName = "Bloodstone Marble", questOnly = true, where = { { zone = "Alterac Mountains", from = { "Ricter" } }, { zone = "Hillsbrad Foothills", from = { "Ricter" } } } },
+        { type = "item", item = 3690, itemName = "Bloodstone Shard", questOnly = true, where = { { zone = "Alterac Mountains", from = { "Alina" } }, { zone = "Hillsbrad Foothills", from = { "Alina" } } } },
+        { type = "item", item = 3691, itemName = "Bloodstone Wedge", questOnly = true, where = { { zone = "Alterac Mountains", from = { "Dermot" } }, { zone = "Hillsbrad Foothills", from = { "Dermot" } } } },
       },
     },
     {
@@ -10269,7 +10270,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Acquire the Dalaran Sewer Key for Magus Wordeen Voidglare in Tarren Mill.",
       objectives = {
-        { type = "item", item = 279469, itemName = "Grimy Key", questItem = true, where = { { zone = "Alterac Mountains", from = { "Warden's Footlocker" } } } },
+        { type = "item", item = 279469, itemName = "Grimy Key", questOnly = true, where = { { zone = "Alterac Mountains", from = { "Warden's Footlocker" } } } },
       },
     },
     {
@@ -10350,7 +10351,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 10 Worn Stone Tokens to Keeper Bel'varil in Tarren Mill.",
       objectives = {
-        { type = "item", item = 3714, itemName = "Worn Stone Token", count = 10, questItem = true, where = { { zone = "Alterac Mountains", from = { "Dalaran Shield Guard", "Dalaran Theurgist", "Dalaran Summoner" } }, { zone = "Hillsbrad Foothills", from = { "Dalaran Shield Guard", "Dalaran Theurgist", "Dalaran Summoner" } } } },
+        { type = "item", item = 3714, itemName = "Worn Stone Token", count = 10, questOnly = true, where = { { zone = "Alterac Mountains", from = { "Dalaran Shield Guard", "Dalaran Theurgist", "Dalaran Summoner" } }, { zone = "Hillsbrad Foothills", from = { "Dalaran Shield Guard", "Dalaran Theurgist", "Dalaran Summoner" } } } },
       },
     },
   },
@@ -10376,7 +10377,7 @@ goals[#goals + 1] = {
       objectiveText = "Bring 7 Jungle Remedies and 1 Venom Fern Extract to Sergeant Yohwa at the Rebel Camp.",
       objectives = {
         { type = "item", item = 2633, itemName = "Jungle Remedy", count = 7, where = { { zone = "Stranglethorn Vale", from = { "Kurzen Jungle Fighter", "Kurzen Headshrinker", "Kurzen Medicine Man" } } } },
-        { type = "item", item = 2634, itemName = "Venom Fern Extract", count = 1, questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Kurzen Supplies" } } } },
+        { type = "item", item = 2634, itemName = "Venom Fern Extract", count = 1, questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Kurzen Supplies" } } } },
       },
     },
     {
@@ -10406,10 +10407,10 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find the 4 tablets and bring their legends back to Brother Nimetz.",
       objectives = {
-        { type = "item", item = 2005, itemName = "The First Troll Legend", questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Moon Over the Vale" } } } },
-        { type = "item", item = 2006, itemName = "The Second Troll Legend", questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Gri'lek the Wanderer" } } } },
-        { type = "item", item = 2007, itemName = "The Third Troll Legend", questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Fall of Gurubashi" } } } },
-        { type = "item", item = 2008, itemName = "The Fourth Troll Legend", questItem = true, where = { { zone = "Stranglethorn Vale", from = { "The Emperor's Tomb" } } } },
+        { type = "item", item = 2005, itemName = "The First Troll Legend", questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Moon Over the Vale" } } } },
+        { type = "item", item = 2006, itemName = "The Second Troll Legend", questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Gri'lek the Wanderer" } } } },
+        { type = "item", item = 2007, itemName = "The Third Troll Legend", questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Fall of Gurubashi" } } } },
+        { type = "item", item = 2008, itemName = "The Fourth Troll Legend", questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "The Emperor's Tomb" } } } },
       },
     },
     {
@@ -10424,7 +10425,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring 4 Skullsplitter Fetishes to Brother Nimetz at the Rebel Camp.",
       objectives = {
-        { type = "item", item = 2466, itemName = "Skullsplitter Fetish", count = 4, questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Skullsplitter Witch Doctor", "Skullsplitter Mystic" } } } },
+        { type = "item", item = 2466, itemName = "Skullsplitter Fetish", count = 4, questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Skullsplitter Witch Doctor", "Skullsplitter Mystic" } } } },
       },
     },
     {
@@ -10515,7 +10516,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Bring a Tablet Shard to Kin'weelay at the Grom'gol Base Camp.",
       objectives = {
-        { type = "item", item = 4094, itemName = "Tablet Shard", count = 1, questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Gri'lek the Wanderer" } } } },
+        { type = "item", item = 4094, itemName = "Tablet Shard", count = 1, questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Gri'lek the Wanderer" } } } },
       },
     },
     {
@@ -10530,7 +10531,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Use the hide and charcoal to create a rubbing of the Third Troll Legend tablet.",
       objectives = {
-        { type = "item", item = 2007, itemName = "The Third Troll Legend", count = 1, questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Fall of Gurubashi" } } } },
+        { type = "item", item = 2007, itemName = "The Third Troll Legend", count = 1, questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Fall of Gurubashi" } } } },
       },
     },
     {
@@ -10567,7 +10568,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Gather 10 Brinescale Tridents from Brinescale Skirmishers.",
       objectives = {
-        { type = "item", item = 270305, itemName = "Brinescale Trident", count = 10, questItem = true, where = { { zone = "Stranglethorn Vale", from = { "Brinescale Skirmisher" } } } },
+        { type = "item", item = 270305, itemName = "Brinescale Trident", count = 10, questOnly = true, where = { { zone = "Stranglethorn Vale", from = { "Brinescale Skirmisher" } } } },
       },
     },
     {
@@ -10669,7 +10670,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Collect 5 Twilight Pages from within Sunnyglade for Ashe Amberall in Farholde Keep.",
       objectives = {
-        { type = "item", item = 266424, itemName = "Twilight Page", count = 5, questItem = true, where = { { zone = "Riverglades", from = { "Twilight Page" } } } },
+        { type = "item", item = 266424, itemName = "Twilight Page", count = 5, questOnly = true, where = { { zone = "Riverglades", from = { "Twilight Page" } } } },
       },
     },
     {
@@ -10723,7 +10724,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Defeat Overlord Kilgar within the Twilight's Shroud and bring his head to Sergeant Riftan.",
       objectives = {
-        { type = "item", item = 265837, itemName = "Kilgar's Head", questItem = true, where = { { zone = "Riverglades", from = { "Overlord Kilgar" } } } },
+        { type = "item", item = 265837, itemName = "Kilgar's Head", questOnly = true, where = { { zone = "Riverglades", from = { "Overlord Kilgar" } } } },
       },
     },
     {
@@ -10771,7 +10772,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Retrieve 25 Twilight Charms from Twilight Shadowmancers and Twilight Neophytes in Sunnyglade for Ashe Amberhall in Farholde Keep.",
       objectives = {
-        { type = "item", item = 266425, itemName = "Twilight Charm", count = 25, questItem = true, where = { { zone = "Riverglades", from = { "Twilight Shadowmancer", "Twilight Neophyte" } } } },
+        { type = "item", item = 266425, itemName = "Twilight Charm", count = 25, questOnly = true, where = { { zone = "Riverglades", from = { "Twilight Shadowmancer", "Twilight Neophyte" } } } },
       },
     },
     {
@@ -10970,7 +10971,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Kill Master Feardred, and bring his amulet to Korsa.",
       objectives = {
-        { type = "item", item = 235334, itemName = "Feardred's Amulet", questItem = true, where = { { zone = "Azshara", from = { "Master Feardred" } } } },
+        { type = "item", item = 235334, itemName = "Feardred's Amulet", questOnly = true, where = { { zone = "Azshara", from = { "Master Feardred" } } } },
       },
     },
     {
@@ -11024,7 +11025,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Kill Chieftain Bloodmaw and bring his mace to Gorn One Eye in Timbermaw Hold.",
       objectives = {
-        { type = "item", item = 236631, itemName = "Bloodmaw's Basher", questItem = true, where = { { zone = "Felwood", from = { "Chieftain Bloodmaw" } } } },
+        { type = "item", item = 236631, itemName = "Bloodmaw's Basher", questOnly = true, where = { { zone = "Felwood", from = { "Chieftain Bloodmaw" } } } },
       },
     },
     {
@@ -11076,7 +11077,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find the owner of the Feathered Charm Necklace.",
       objectives = {
-        { type = "item", item = 249698, itemName = "Feathered Charm Necklace", count = 1, questItem = true, where = { { zone = "Azshara", from = { "Swarming Imp", "Legashi Slayer", "Legashi Satyr" } } } },
+        { type = "item", item = 249698, itemName = "Feathered Charm Necklace", count = 1, questOnly = true, where = { { zone = "Azshara", from = { "Swarming Imp", "Legashi Slayer", "Legashi Satyr" } } } },
       },
     },
     {
@@ -11195,7 +11196,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Kill Master Feardred, and bring his amulet to Korsa.",
       objectives = {
-        { type = "item", item = 235334, itemName = "Feardred's Amulet", questItem = true, where = { { zone = "Azshara", from = { "Master Feardred" } } } },
+        { type = "item", item = 235334, itemName = "Feardred's Amulet", questOnly = true, where = { { zone = "Azshara", from = { "Master Feardred" } } } },
       },
     },
     {
@@ -11249,7 +11250,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Kill Chieftain Bloodmaw and bring his mace to Gorn One Eye in Timbermaw Hold.",
       objectives = {
-        { type = "item", item = 236631, itemName = "Bloodmaw's Basher", questItem = true, where = { { zone = "Felwood", from = { "Chieftain Bloodmaw" } } } },
+        { type = "item", item = 236631, itemName = "Bloodmaw's Basher", questOnly = true, where = { { zone = "Felwood", from = { "Chieftain Bloodmaw" } } } },
       },
     },
     {
@@ -11301,7 +11302,7 @@ goals[#goals + 1] = {
       },
       objectiveText = "Find the owner of the Feathered Charm Necklace.",
       objectives = {
-        { type = "item", item = 249698, itemName = "Feathered Charm Necklace", count = 1, questItem = true, where = { { zone = "Azshara", from = { "Swarming Imp", "Legashi Slayer", "Legashi Satyr" } } } },
+        { type = "item", item = 249698, itemName = "Feathered Charm Necklace", count = 1, questOnly = true, where = { { zone = "Azshara", from = { "Swarming Imp", "Legashi Slayer", "Legashi Satyr" } } } },
       },
     },
     {
