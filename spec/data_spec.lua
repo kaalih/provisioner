@@ -103,6 +103,30 @@ describe("curated Dungeons data", function()
     assert.is_not_nil(goalNamed(Core.tracker(data, character("Horde", 15), {}), "Wailing Caverns"))
   end)
 
+  it("leads through every step of a chain, not only its last one", function()
+    local function names(snapshot)
+      local out = {}
+      for _, row in ipairs(goalNamed(Core.tracker(data, snapshot, {}), "Sunken Temple").requirements) do
+        out[row.name] = true
+      end
+      return out
+    end
+    local start = names(character("Alliance", 47))
+    assert.is_true(start["Screecher Spirits"])
+    assert.is_nil(start["The Ancient Egg"])
+    assert.is_nil(start["The God Hakkar"])
+
+    local midway = character("Alliance", 47)
+    midway.completedQuests = { [3520] = true, [3527] = true }
+    midway.questLog = { [4787] = true }
+    local shown = names(midway)
+    assert.is_nil(shown["The Ancient Egg"]) -- accepted, so Done
+    assert.is_nil(shown["The God Hakkar"]) -- waits for The Ancient Egg
+
+    midway.questLog, midway.completedQuests[4787] = {}, true
+    assert.is_true(names(midway)["The God Hakkar"])
+  end)
+
   it("hides a quest until the character reaches its level", function()
     assert.is_nil(goalNamed(Core.tracker(data, character("Alliance", 10), {}), "Gnomeregan"))
   end)

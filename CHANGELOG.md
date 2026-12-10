@@ -23,6 +23,9 @@ GitHub Release notes.
   are sorted by level range.
 - Curated data format and a data check.
 - Here: the zone banner and waypoints (TomTom when installed).
+- Dungeon Goals list every quest for the dungeon, including class quests and
+  quests that start inside, and every earlier step of their chains, generated
+  from ForeverDB by `tools/data/dungeons.py`.
 - World map markers at located Sources.
 - Vendor highlights, side panel and Buy button.
 - Trainer and quest giver lines.
