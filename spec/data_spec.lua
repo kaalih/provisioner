@@ -130,4 +130,19 @@ describe("curated Dungeons data", function()
   it("hides a quest until the character reaches its level", function()
     assert.is_nil(goalNamed(Core.tracker(data, character("Alliance", 10), {}), "Gnomeregan"))
   end)
+
+  it("tells a character in Tanaris that Rhapsody's Kalimdor Kocktail needs Roc Gizzards from there", function()
+    local ahead = helper.load("Provisioner/Core.lua", "Provisioner/CoreAhead.lua", "Provisioner/Data/Data.lua", "Provisioner/Data/Dungeons.lua")
+    local tanaris = character("Alliance", 44)
+    local rows = ahead.Core.ahead(ahead.Data, tanaris, {}, "Tanaris")["dungeons-sunken-temple-alliance"]
+    local found
+    for _, row in ipairs(rows or {}) do
+      if row.quest == 1452 and row.itemName == "Roc Gizzard" then
+        found = row
+      end
+    end
+    assert.is_not_nil(found)
+    assert.equal(3, found.count)
+    assert.equal("Collect 0/3 Roc Gizzard from Roc, Fire Roc or Searing Roc for Rhapsody's Kalimdor Kocktail", ahead.Core.aheadText(found, "Tanaris"))
+  end)
 end)

@@ -62,6 +62,10 @@ For one item, the sum of the quantities of all its Needed Requirements across ev
 **Here**:
 The Needed Requirements that have a Source in the zone the character is standing in.
 
+**Ahead**:
+What a quest Requirement's objectives ask for out in the world (items to collect, creatures to kill, and the zones where), shown before the quest is reached, so a later chain step's needs are met while the player is in the right zone. Ahead covers quests not yet turned in: in the log, ready to pick up, or a later step. In a zone it counts toward Here.
+_Avoid_: Lookahead, preview
+
 ### Protection
 
 **Keep warning**:

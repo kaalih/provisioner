@@ -188,7 +188,8 @@ function Tracker.render(goals, collapsed, view)
     local button = header(goalIndex)
     button.goalId = goal.id
     local marker = collapsed[goal.id] and "[+] " or "[-] "
-    button.text:SetText(marker .. goal.name .. " (" .. #goal.requirements .. ")")
+    local ahead = goal.ahead or {}
+    button.text:SetText(marker .. goal.name .. " (" .. (#goal.requirements + #ahead) .. ")")
     button:ClearAllPoints()
     button:SetPoint("TOPLEFT", 0, y)
     button:Show()
@@ -202,6 +203,28 @@ function Tracker.render(goals, collapsed, view)
         if requirement.waypoint then
           line.go.source = requirement.waypoint
           line.go.title = (requirement.name or "") .. " (" .. requirement.goalName .. ")"
+          line.go:Show()
+        else
+          line.go:Hide()
+        end
+        line.done:Show()
+        line:ClearAllPoints()
+        line:SetPoint("TOPLEFT", 12, y)
+        line:Show()
+        y = y - ROW_HEIGHT
+      end
+      -- Ahead rows: objectives of this Goal's quests, before they are reached.
+      -- Nothing to mark done (they go once the quest is turned in or the
+      -- items are held); Go points at the quest's giver.
+      for _, later in ipairs(ahead) do
+        rowIndex = rowIndex + 1
+        local line = row(rowIndex)
+        local zone = view.here and view.zone or nil
+        line.text:SetText(YELLOW .. ns.Core.aheadText(later, zone) .. "|r\n" .. GREY .. ns.Core.aheadDetail(later) .. "|r")
+        line.done:Hide()
+        if later.waypoint then
+          line.go.source = later.waypoint
+          line.go.title = (later.questName or "") .. " (" .. later.goalName .. ")"
           line.go:Show()
         else
           line.go:Hide()

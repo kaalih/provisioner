@@ -42,6 +42,34 @@ local function isOneOrList(v)
   return true
 end
 
+-- A quest objective: an item to collect or a creature to kill, with the
+-- zones where to do it (see CoreAhead.lua).
+local function checkObjective(o, where, problems)
+  if o.type == "item" then
+    if not (isId(o.item) and isText(o.itemName)) then
+      problems[#problems + 1] = where .. ": item objective needs item and itemName"
+    end
+  elseif o.type == "kill" then
+    if not (isId(o.npc) and isText(o.npcName)) then
+      problems[#problems + 1] = where .. ": kill objective needs npc and npcName"
+    end
+  else
+    problems[#problems + 1] = where .. ": unknown objective type " .. tostring(o.type)
+  end
+  if o.count ~= nil and not isId(o.count) then
+    problems[#problems + 1] = where .. ": objective count must be a whole number"
+  end
+  if type(o.where) ~= "table" or #o.where == 0 then
+    problems[#problems + 1] = where .. ": objective has no zones (where)"
+  else
+    for _, w in ipairs(o.where) do
+      if not isText(w.zone) then
+        problems[#problems + 1] = where .. ": objective zone has no name"
+      end
+    end
+  end
+end
+
 local function checkSource(source, where, problems)
   if NPC_SOURCES[source.type] then
     if not isText(source.zone) then
@@ -91,6 +119,9 @@ local function checkRequirement(req, where, problems)
     end
     if not isText(req.questName) then
       problems[#problems + 1] = where .. ": quest Requirement has no questName"
+    end
+    for _, o in ipairs(req.objectives or {}) do
+      checkObjective(o, where, problems)
     end
   elseif req.kind == "training" then
     if not isText(req.trainingName) then

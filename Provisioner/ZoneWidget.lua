@@ -76,6 +76,17 @@ local function objective(index)
     line.text:SetPoint("TOPLEFT", INDENT, 0)
     line.text:SetWidth(WIDTH - INDENT)
     line.text:SetJustifyH("LEFT")
+    -- Hovering an Ahead line shows the quest's objective text.
+    line:SetScript("OnEnter", function(self)
+      if not self.tooltip then
+        return
+      end
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+      GameTooltip:SetText(self.title or "")
+      GameTooltip:AddLine(self.tooltip, 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    line:SetScript("OnLeave", GameTooltip_Hide)
     line.pin = CreateFrame("Button", nil, line)
     line.pin:SetSize(PIN_SIZE, PIN_SIZE)
     line.pin:SetPoint("TOPLEFT", 0, 1)
@@ -202,6 +213,9 @@ function Widget.render(widget, folded)
           text = text .. "\n" .. GREY .. "  " .. entry.detail .. "|r"
         end
         line.text:SetText(text)
+        line.tooltip = entry.tooltip
+        line.title = entry.text
+        line:EnableMouse(entry.tooltip ~= nil)
         if entry.pin then
           line.pin.source = entry.pin
           line.pin.title = entry.text
