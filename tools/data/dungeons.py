@@ -48,7 +48,15 @@ CLASSES = {1: "WARRIOR", 2: "PALADIN", 4: "HUNTER", 8: "ROGUE", 16: "PRIEST",
 NPC_FACTIONS = {"A": "Alliance", "H": "Horde", "AH": "Neutral"}
 
 # qx columns (QuestieDB layout as ForeverDB packs it)
-RACES, CLASS, PRE_ANY, PRE_ALL, ZONE, SPECIAL = 0, 1, 2, 3, 10, 12
+RACES, CLASS, PRE_ANY, PRE_ALL, KILLS, ITEMS, ZONE, SPECIAL = 0, 1, 2, 3, 7, 9, 10, 12
+
+# A quest-class item drops only while its quest is in the log (Daniel saw
+# it in game for Roc Gizzard), so it is marked questOnly.
+ITEM_CLASS_QUEST = 12
+# Where an objective is: at most this many zones, and this many mobs or
+# objects named per zone. An item that drops from more than MAX_DROPPERS
+# creatures (after dropping the rare ones) is a world drop with no zone.
+MAX_ZONES, MAX_FROM, MAX_DROPPERS = 3, 3, 15
 
 # A chain longer than this is a raid attunement, a dungeon set quest line or a
 # whole zone's story: the quest still waits for the step before it, but the
@@ -66,6 +74,7 @@ class Dungeons:
         self.item_starts = {}
         for item, quest in db.get("start", {}).items():
             self.item_starts.setdefault(str(quest), int(item))
+        self.zones_of_cache = {}
 
     # --- quest facts ---------------------------------------------------------
 
@@ -152,6 +161,81 @@ class Dungeons:
                 unique.append(s)
         return unique
 
+    # --- Objectives ------------------------------------------------------------
+
+    def zones_of(self, key):
+        """The zones a creature ("c<id>") or object ("o<id>") lives in, most
+        spawns first. A zone with under a quarter of the spawns of the main
+        one is a stray point (often a Classic-map leftover) and is left out."""
+        if key not in self.zones_of_cache:
+            spots = []
+            for ui_map, coords in (self.db["spz"].get(key) or {}).items():
+                zone = self.db["umap"].get(ui_map)
+                if zone:
+                    spots.append((len(coords) // 2, zone[0]))
+            spots.sort(key=lambda s: -s[0])
+            top = spots[0][0] if spots else 0
+            self.zones_of_cache[key] = [z for n, z in spots if n * 4 >= top]
+        return self.zones_of_cache[key]
+
+    def where(self, droppers):
+        """droppers: [(key, name, chance)] -> [{"zone", "from": [names]}],
+        the zones with the most droppers first."""
+        if not droppers:
+            return []
+        best = max(c for _, _, c in droppers)
+        droppers = [d for d in droppers if d[2] * 10 >= best]
+        if len(droppers) > MAX_DROPPERS:
+            return []
+        droppers.sort(key=lambda d: -d[2])
+        zones, order = {}, []
+        for key, name, _ in droppers:
+            for zone in self.zones_of(key):
+                if zone not in zones:
+                    zones[zone] = []
+                    order.append(zone)
+                if name not in zones[zone]:
+                    zones[zone].append(name)
+        order.sort(key=lambda z: -len(zones[z]))
+        return [{"zone": z, "from": zones[z][:MAX_FROM]} for z in order[:MAX_ZONES]]
+
+    def objectives(self, q):
+        """The quest's kill and collect objectives that happen somewhere in
+        the world: items that drop from creatures or objects, and creatures
+        to kill, each with the zones where to do it. Counts come from the
+        quest's objective text; nil when it doesn't say."""
+        x = self.qx(q)
+        text = (self.db.get("qtext", {}).get(str(q)) or {}).get("o", "")
+        out = []
+        for item in x[ITEMS] or []:
+            info = self.db["item"].get(str(item))
+            if not info:
+                continue
+            droppers = []
+            for npc, chance in self.db.get("drop", {}).get(str(item)) or []:
+                name = (self.db["npc"].get(str(npc)) or [None])[0]
+                if name:
+                    droppers.append(("c%d" % npc, name, chance))
+            for obj, chance in self.db.get("odrop", {}).get(str(item)) or []:
+                name = (self.db.get("obj", {}).get(str(obj)) or [None])[0]
+                if name:
+                    droppers.append(("o%d" % obj, name, chance))
+            where = self.where(droppers)
+            if where:
+                out.append({"type": "item", "item": int(item), "itemName": info[0],
+                            "count": objective_count(text, info[0]),
+                            "questOnly": len(info) > 4 and info[4] == ITEM_CLASS_QUEST, "where": where})
+        for npc in x[KILLS] or []:
+            info = self.db["npc"].get(str(npc))
+            # A friendly NPC (one with a faction) is someone to talk to, not to kill.
+            if not info or str(npc) in self.db.get("nfac", {}):
+                continue
+            where = [{"zone": z} for z in self.zones_of("c%d" % npc)[:MAX_ZONES]]
+            if where:
+                out.append({"type": "kill", "npc": int(npc), "npcName": info[0],
+                            "count": objective_count(text, info[0]), "where": where})
+        return out
+
     # --- Goals -----------------------------------------------------------------
 
     def seeds(self, dungeon, faction):
@@ -228,8 +312,27 @@ class Dungeons:
         pre = self.prerequisites(q, faction)
         if pre:
             gates["questsDone"] = pre
-        return {"id": "dungeons-%s-%s-%d" % (dungeon["slug"], faction.lower(), q), "quest": q,
-                "questName": self.name(q), "purpose": purpose, "gates": gates, "sources": sources}
+        req = {"id": "dungeons-%s-%s-%d" % (dungeon["slug"], faction.lower(), q), "quest": q,
+               "questName": self.name(q), "purpose": purpose, "gates": gates, "sources": sources}
+        objectives = self.objectives(q)
+        if objectives:
+            req["objectives"] = objectives
+            text = (self.db.get("qtext", {}).get(str(q)) or {}).get("o")
+            if text:
+                req["objectiveText"] = text
+        return req
+
+
+def objective_count(text, name):
+    """How many of name the objective text asks for: the number before it
+    ("bring him 3 Roc Gizzards", "Kill 10 Rocs"), 1 when the text names it
+    without a number ("slay Taragaman"), else None."""
+    import re
+    stem = re.escape(name[:-1] if len(name) > 3 else name)
+    hit = re.search(r"(\d+)\s+(?:of\s+(?:the\s+)?)?" + stem, text, re.IGNORECASE)
+    if hit:
+        return int(hit.group(1))
+    return 1 if re.search(stem, text, re.IGNORECASE) else None
 
 
 # --- Lua output ---------------------------------------------------------------
@@ -270,8 +373,34 @@ def render_requirement(r):
            "      gates = %s," % lua_gates(r["gates"]),
            "      sources = {"]
     out += ["        %s," % lua_source(s) for s in r["sources"]]
-    out += ["      },", "    },"]
+    out.append("      },")
+    if r.get("objectives"):
+        if r.get("objectiveText"):
+            out.append("      objectiveText = %s," % lua_string(r["objectiveText"]))
+        out.append("      objectives = {")
+        out += ["        %s," % lua_objective(o) for o in r["objectives"]]
+        out.append("      },")
+    out.append("    },")
     return out
+
+
+def lua_objective(o):
+    if o["type"] == "item":
+        parts = ['type = "item"', "item = %d" % o["item"], "itemName = %s" % lua_string(o["itemName"])]
+    else:
+        parts = ['type = "kill"', "npc = %d" % o["npc"], "npcName = %s" % lua_string(o["npcName"])]
+    if o.get("count"):
+        parts.append("count = %d" % o["count"])
+    if o.get("questOnly"):
+        parts.append("questOnly = true")
+    where = []
+    for w in o["where"]:
+        entry = "zone = %s" % lua_string(w["zone"])
+        if w.get("from"):
+            entry += ", from = { %s }" % ", ".join(lua_string(n) for n in w["from"])
+        where.append("{ %s }" % entry)
+    parts.append("where = { %s }" % ", ".join(where))
+    return "{ " + ", ".join(parts) + " }"
 
 
 def render(goals, db_hash):
@@ -291,6 +420,14 @@ def render(goals, db_hash):
         "-- Gates: minLevel is the quest's required level; questsDone is the step",
         "-- before it, so a chain step only shows once the step before it is done.",
         "-- A quest that starts inside the dungeon or from an item has a drop Source.",
+        "--",
+        "-- objectives: the quest's kill and collect objectives out in the world,",
+        "-- with the zones (and mobs or objects) where to do them, so Provisioner can",
+        "-- say so before the step is reached. count comes from the quest's objective",
+        "-- text and is left out when the text gives none. questOnly marks an item",
+        "-- that drops only while the quest is in the log (every quest-class item);",
+        "-- such items, like kills, are only shown once the quest is in the log.",
+        "-- objectiveText is the quest log's objective line.",
         "",
         "local _, ns = ...",
         "",

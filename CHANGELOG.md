@@ -28,6 +28,14 @@ GitHub Release notes.
   from ForeverDB by `tools/data/dungeons.py`.
 - World map markers at located Sources.
 - Vendor highlights, side panel and Buy button.
+- Ahead: dungeon quests now carry their kill and collect objectives (item,
+  count, mobs and zones, from ForeverDB), and Provisioner shows them before
+  the step is reached when they can be: items anyone can loot or gather show
+  for later steps, while kills and quest-only drops show once the quest is in
+  the log. In the right zone the Here widget and banner say "Collect 0/3 Roc
+  Gizzard from Roc for Rhapsody's Kalimdor Kocktail" with where the quest
+  stands; the tracker lists them under each Goal; item tooltips and the keep
+  warning count objective items.
 - Trainer and quest giver lines.
 - Item tooltips.
 - Keep warning bag borders at the vendor.

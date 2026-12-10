@@ -99,7 +99,13 @@ every earlier step of their chains, gated so each step shows once the one
 before it is done. Chains longer than 11 steps (raid attunements, the dungeon
 set quests) list no earlier steps. Blackfathom Deeps and Gnomeregan are
 `curatedOnly`: Forever gave their quests new ids ForeverDB doesn't have yet,
-so their `manual` Requirements ship as written. It is still a draft, stamped
+so their `manual` Requirements ship as written. Each quest also gets its
+`objectives`: the items it asks for that drop from creatures or objects, and
+the creatures to kill, with the zones (and mobs) where, and the count from
+the quest's objective text. World drops (more than 15 creatures) and friendly
+NPCs (talk-to objectives) are left out. A quest-class item is marked
+`questOnly`: it drops only with the quest in the log, so the addon shows it
+only then. It is still a draft, stamped
 `UNVERIFIED-draft`, and doesn't go through `confirmed.json` yet.
 
 ```sh

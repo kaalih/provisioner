@@ -55,6 +55,35 @@ function Core.tooltipIndex(data, snapshot, plan)
       end
     end
   end
+  -- Ahead: items a quest objective asks for, before or while the quest is in
+  -- the log (see CoreAhead.lua). They show and get the keep warning like an
+  -- item Requirement, with the quest as their purpose.
+  local ahead = Core.ahead and Core.ahead(data, snapshot, plan or {}, nil, true) or {}
+  for _, goal in ipairs(data.goals or {}) do
+    for _, later in ipairs(ahead[goal.id] or {}) do
+      if later.type == "item" then
+        local entry = index[later.item]
+        if not entry then
+          entry = { rows = {}, total = 0, held = heldCount(snapshot, later.item), goals = 0, seenGoal = {} }
+          index[later.item] = entry
+        end
+        local stage = later.stage == Core.IN_LOG and "in your log" or (later.stage == Core.NEXT and "to pick up" or "later step")
+        entry.rows[#entry.rows + 1] = {
+          goalId = later.goalId,
+          goalName = later.goalName,
+          itemName = later.itemName,
+          quantity = later.count or 1,
+          purpose = later.questName .. " (" .. stage .. ")",
+          phase = later.held and Core.HELD or Core.NEEDED,
+        }
+        entry.total = entry.total + (later.count or 1)
+        if not entry.seenGoal[later.goalId] then
+          entry.seenGoal[later.goalId] = true
+          entry.goals = entry.goals + 1
+        end
+      end
+    end
+  end
   return index
 end
 

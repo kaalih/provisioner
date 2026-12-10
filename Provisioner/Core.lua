@@ -374,19 +374,24 @@ end
 --- What the tracker shows: Goals not yet reached, each with its Requirements
 --- that are not Done (Needed or Held) and whose gates are met, in Plan order.
 --- A Goal with nothing to show is left out.
+--- Each Goal also has ahead: its Ahead rows (Core.ahead in CoreAhead.lua),
+--- the objectives of its quests that are not turned in yet; a Goal with
+--- only Ahead rows is shown too.
 function Core.tracker(data, snapshot, plan)
   local result = {}
+  local ahead = Core.ahead and Core.ahead(data, snapshot, plan) or {}
   for _, goal in ipairs(evaluate(data, snapshot, plan)) do
+    local rows = {}
     if not goal.reached then
-      local rows = {}
       for _, row in ipairs(goal.requirements) do
         if row.phase ~= DONE and not row.gated then
           rows[#rows + 1] = row
         end
       end
-      if #rows > 0 then
-        result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows }
-      end
+    end
+    local later = ahead[goal.id] or {}
+    if #rows > 0 or #later > 0 then
+      result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows, ahead = later }
     end
   end
   return result
@@ -404,10 +409,13 @@ end
 --- Here: the Needed Requirements in Tracked Goals, gates met, that have a
 --- vendor, trainer or quest giver Source in the zone (drops never count).
 --- Tracker-shaped: Goals in Plan order, each with its Here rows; Goals with
---- none are left out. zone defaults to the snapshot's zone.
+--- none are left out. zone defaults to the snapshot's zone. Each Goal also
+--- has ahead: its Ahead rows with something to do in the zone (objectives of
+--- quests not turned in yet, see CoreAhead.lua); they count for Here too.
 function Core.here(data, snapshot, plan, zone)
   zone = zone or snapshot.zone
   local result = {}
+  local ahead = (Core.ahead and zone) and Core.ahead(data, snapshot, plan, zone) or {}
   for _, goal in ipairs(evaluate(data, snapshot, plan)) do
     local rows = {}
     for _, row in ipairs(goal.requirements) do
@@ -415,14 +423,15 @@ function Core.here(data, snapshot, plan, zone)
         rows[#rows + 1] = row
       end
     end
-    if #rows > 0 then
-      result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows }
+    local later = ahead[goal.id] or {}
+    if #rows > 0 or #later > 0 then
+      result[#result + 1] = { id = goal.id, name = goal.name, group = goal.group, requirements = rows, ahead = later }
     end
   end
   return result
 end
 
---- The zone banner: { zone, count } when Here is not empty and the banner
+--- The zone banner: { zone, count } when Here (Ahead rows included) is not empty and the banner
 --- hasn't been shown for this zone this session, else nil. shown is the
 --- game layer's in-memory set of zones already bannered this session.
 function Core.banner(data, snapshot, plan, zone, shown)
@@ -432,7 +441,7 @@ function Core.banner(data, snapshot, plan, zone, shown)
   end
   local count = 0
   for _, goal in ipairs(Core.here(data, snapshot, plan, zone)) do
-    count = count + #goal.requirements
+    count = count + #goal.requirements + #goal.ahead
   end
   if count == 0 then
     return nil
@@ -630,6 +639,9 @@ function Core.watched(data)
         quests[questId] = true
       end
     end
+  end
+  for itemId in pairs(Core.aheadItems and Core.aheadItems(data) or {}) do
+    items[itemId] = true
   end
   return { items = items, quests = quests, spells = spells }
 end

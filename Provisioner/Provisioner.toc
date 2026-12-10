@@ -13,6 +13,7 @@ CoreVendor.lua
 CoreTrainer.lua
 CoreTooltip.lua
 CoreWidget.lua
+CoreAhead.lua
 DataCheck.lua
 Data\Data.lua
 Data\Cooking.lua
