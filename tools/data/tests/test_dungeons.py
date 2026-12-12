@@ -61,6 +61,7 @@ DB = {
             "c7771": {"1446": [527, 459]}, "c7572": {"1435": [343, 661]}},
     "umap": {"1446": ["Tanaris"], "1444": ["Feralas"], "1435": ["Swamp of Sorrows"]},
     "qnoclient": {}, "qgone": {"9999": 1}, "qreplaced": {}, "start": {},
+    "qe": {"4787": ["c7771"], "3373": ["o148512"]},
 }
 
 DUNGEON = {"slug": "sunken-temple", "name": "Sunken Temple", "areas": [1417], "classQuests": [8425]}
@@ -102,6 +103,15 @@ class DungeonsTest(unittest.TestCase):
 
     def test_leaves_out_removed_quests(self):
         self.assertNotIn(9999, by_quest(self.goal("Alliance")))
+
+    def test_turn_in_is_the_quest_ender(self):
+        reqs = by_quest(self.goal("Alliance"))
+        self.assertEqual({"type": "turnin", "zone": "Tanaris", "faction": "Neutral", "npc": "Marvon Rivetseeker",
+                          "npcId": 7771, "x": 52.7, "y": 45.9}, reqs[4787]["turnIn"])
+        self.assertEqual({"type": "turnin", "npc": "Essence Font", "note": "inside Sunken Temple"}, reqs[3373]["turnIn"])
+        self.assertNotIn("turnIn", reqs[3520])
+        text = dungeons.render([self.goal("Alliance")], "test")
+        self.assertIn('turnIn = { type = "turnin", zone = "Tanaris", faction = "Neutral", npc = "Marvon Rivetseeker", npcId = 7771, x = 52.7, y = 45.9 },', text)
 
     def test_renders_lua_the_addon_loads(self):
         text = dungeons.render([self.goal("Alliance")], "test")

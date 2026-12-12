@@ -35,7 +35,8 @@ GitHub Release notes.
 - Here widget: an on-screen list of what to do in the current zone, with a
   pin per row for a waypoint (`/prov widget`).
 - Accepted quests stay in the tracker and the Plan editor, marked Active, until
-  they are turned in (they used to disappear on accept).
+  they are turned in (they used to disappear on accept). An Active quest names
+  where to turn it in, and its waypoint points there, not at the quest giver.
 - Click a quest row in the tracker, the Here widget or the Plan editor to
   open the quest log on that quest. Rows for items a quest needs open the
   quest they are for. A quest not picked up yet sets a waypoint at its giver

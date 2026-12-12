@@ -55,7 +55,13 @@ local function rowText(row)
   if row.planned then
     first = first .. " " .. GREEN .. "(planned)|r"
   end
-  local second = GREY .. "for " .. row.goalName .. " | " .. sourceText(row.sources) .. "|r"
+  local where
+  if row.phase == "Active" then
+    where = ns.Core.turnInText(row.turnIn)
+  else
+    where = sourceText(row.sources)
+  end
+  local second = GREY .. "for " .. row.goalName .. " | " .. where .. "|r"
   return first .. "\n" .. second
 end
 
