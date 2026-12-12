@@ -143,14 +143,15 @@ describe("Core.planTabs", function()
     assert.equal(VALDRED, row.waypoint)
   end)
 
-  it("opens the next chain step once the one before is done, and drops Done ones", function()
+  it("opens the next chain step once the one before is done, drops Done ones and keeps Active ones", function()
     local tabs = Core.planTabs(data(), snapshot({ completedQuests = { [101] = true }, questLog = { [104] = true } }), {})
     local dm = goal(tabs, "deadmines-a")
     local ids = {}
     for _, row in ipairs(dm.available) do
       ids[#ids + 1] = row.requirementId
     end
-    assert.same({ "dm-3" }, ids)
+    assert.same({ "dm-3", "dm-4" }, ids)
+    assert.equal("Active", dm.available[2].action)
     assert.equal(1, dm.later)
   end)
 

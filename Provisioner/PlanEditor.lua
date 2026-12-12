@@ -164,9 +164,27 @@ local function newPin(parent)
   return pin
 end
 
+-- A Requirement under an expanded Goal. One about a quest is clickable: it
+-- opens the quest log on the quest (see QuestLog.lua).
 local function newDetail()
-  local line = CreateFrame("Frame", nil, frame.content)
+  local line = CreateFrame("Button", nil, frame.content)
   line:SetSize(CONTENT_WIDTH - 24, DETAIL_HEIGHT)
+  line:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  line:SetScript("OnClick", function(self)
+    if not InCombatLockdown() then
+      ns.QuestLog.click(self.row)
+    end
+  end)
+  line:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(self.row.name or "?")
+    if self.row.purpose then
+      GameTooltip:AddLine(self.row.purpose, 1, 1, 1, true)
+    end
+    ns.QuestLog.addTooltip(self.row)
+    GameTooltip:Show()
+  end)
+  line:SetScript("OnLeave", GameTooltip_Hide)
   line.pin = newPin(line)
   line.pin:SetPoint("TOPRIGHT", -LEVEL_WIDTH - 4, 0)
   line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -223,7 +241,7 @@ local function requirementText(row)
   if row.kind == "item" and row.quantity then
     name = row.quantity .. " " .. name
   end
-  return YELLOW .. (row.action or "") .. "|r " .. WHITE .. name .. "|r"
+  return (row.active and GREEN or YELLOW) .. (row.action or "") .. "|r " .. WHITE .. name .. "|r"
 end
 
 local function place(widget, x, y)
@@ -265,6 +283,8 @@ local function drawDetails(entry, y)
     local line = take("detail", newDetail)
     line.text:SetText(requirementText(row))
     line.where:SetText(whereText(row))
+    line.row = row
+    line:EnableMouse(row.logQuest ~= nil)
     if row.waypoint then
       line.pin.source = row.waypoint
       line.pin.title = row.waypoint.npc or row.name

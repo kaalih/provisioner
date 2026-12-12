@@ -22,6 +22,7 @@ Data\Class.lua
 Data\Dungeons.lua
 Snapshot.lua
 Waypoint.lua
+QuestLog.lua
 MapMarkers.lua
 Banner.lua
 Tracker.lua

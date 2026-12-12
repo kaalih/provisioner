@@ -238,8 +238,21 @@ describe("quest pickup Requirement", function()
     assert.are.same({ pick = "Needed" }, phases(data, snapshot()))
   end)
 
-  it("is Done once the quest is accepted", function()
-    assert.are.same({ pick = "Done" }, phases(data, snapshot({ questLog = { [QUEST_A] = true } })))
+  it("is Active while the quest is in the log, and stays in the tracker", function()
+    assert.are.same({ pick = "Active" }, phases(data, snapshot({ questLog = { [QUEST_A] = true } })))
+    local row = Core.tracker(data, snapshot({ questLog = { [QUEST_A] = true } }), {})[1].requirements[1]
+    assert.are.same({ "Active", "Active" }, { row.action, row.phase })
+  end)
+
+  it("is Active even when its gates no longer hold", function()
+    local gated = onlyGoal("g", { questReq("pick", QUEST_A) })
+    gated.goals[1].requirements[1].gates = { minLevel = 99 }
+    assert.are.same({ pick = "Active" }, phases(gated, snapshot({ questLog = { [QUEST_A] = true } })))
+  end)
+
+  it("is not in Here once accepted", function()
+    local here = Core.here(data, snapshot({ questLog = { [QUEST_A] = true } }), {})
+    assert.are.same({}, here)
   end)
 
   it("is Done once the quest is completed", function()

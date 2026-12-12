@@ -67,11 +67,25 @@ local function header(index)
   return button
 end
 
+-- An objective line. One about a quest is clickable: it opens the quest log
+-- on the quest (see QuestLog.lua).
 local function objective(index)
   local line = objectives[index]
   if not line then
-    line = CreateFrame("Frame", nil, frame)
+    line = CreateFrame("Button", nil, frame)
     line:SetWidth(WIDTH)
+    line:SetScript("OnClick", function(self)
+      if not InCombatLockdown() then
+        ns.QuestLog.click(self.entry)
+      end
+    end)
+    line:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+      GameTooltip:SetText(self.entry.name or "?")
+      ns.QuestLog.addTooltip(self.entry)
+      GameTooltip:Show()
+    end)
+    line:SetScript("OnLeave", GameTooltip_Hide)
     line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.text:SetPoint("TOPLEFT", INDENT, 0)
     line.text:SetWidth(WIDTH - INDENT)
@@ -202,6 +216,8 @@ function Widget.render(widget, folded)
           text = text .. "\n" .. GREY .. "  " .. entry.detail .. "|r"
         end
         line.text:SetText(text)
+        line.entry = { kind = entry.kind, logQuest = entry.logQuest, name = entry.name, waypoint = entry.pin, sources = entry.sources }
+        line:EnableMouse(entry.logQuest ~= nil)
         if entry.pin then
           line.pin.source = entry.pin
           line.pin.title = entry.text
