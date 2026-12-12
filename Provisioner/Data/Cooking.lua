@@ -2,7 +2,7 @@
 -- change tools/data/goals/cooking.json or tools/data/confirmed.json instead.
 --
 -- Every Source here was confirmed in the Forever client (confirmed.json);
--- candidates came from ForeverDB 029dc501b599cdef (GPL-3.0, see LICENSE).
+-- candidates came from ForeverDB 132f737afca25518 (GPL-3.0, see LICENSE).
 -- Daniel checked the Goal in game on 2026-12-06 (the cheese showed for his
 -- cooks and was Done on his main, who had turned the quest in).
 

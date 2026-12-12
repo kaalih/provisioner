@@ -4,22 +4,22 @@
    "Alterac Swiss",
    1,
    45,
-   null,
+   55,
    0,
    5,
    0,
    133993,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null
+   -1,
+   0,
+   0,
+   -1,
+   0,
+   0
   ]
  },
  "meta": {
-  "build": "2026-12-06",
-  "hash": "029dc501b599cdef"
+  "build": "2026-12-12",
+  "hash": "132f737afca25518"
  },
  "nfac": {
   "10367": "H",
