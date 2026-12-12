@@ -27,7 +27,8 @@
 -- Requirement kinds and their Done rules:
 --   item     { item, itemName, quantity, doneWhen = { questTurnedIn = id } }
 --            Done when doneWhen holds, else Held when the held count covers it.
---   quest    { quest, questName }: Done once the quest is accepted or completed.
+--   quest    { quest, questName }: Active while the quest is in the quest
+--            log, Done once it is completed (turned in).
 --   training { trainingName, doneWhen = { spellKnown = id } or
 --              { skill = name, max = n } (skill line known, with a maximum of
 --              at least n when given) }: Done once known.
@@ -35,7 +36,7 @@
 --   zone, faction = "Alliance" | "Horde" | "Neutral", npc, npcId, x, y } or
 --   { type = "drop", note }. Rows list only the Sources the character's
 --   faction can use.
---   Quest pickups and trainings are never Held. A Requirement marked done by
+--   Quest pickups and trainings are never Held; only quest pickups are Active. A Requirement marked done by
 --   the player is Done.
 --
 -- Gates (req.gates, all optional, all hard; a Requirement whose gates are not
@@ -49,8 +50,8 @@ ns = ns or {}
 
 local Core = {}
 
-local NEEDED, HELD, DONE = "Needed", "Held", "Done"
-Core.NEEDED, Core.HELD, Core.DONE = NEEDED, HELD, DONE
+local NEEDED, HELD, ACTIVE, DONE = "Needed", "Held", "Active", "Done"
+Core.NEEDED, Core.HELD, Core.ACTIVE, Core.DONE = NEEDED, HELD, ACTIVE, DONE
 
 local function questCompleted(snapshot, questId)
   return (snapshot.completedQuests or {})[questId] == true
@@ -80,7 +81,7 @@ local function isDone(req, snapshot, plan)
     return true
   end
   if req.kind == "quest" then
-    return questAccepted(snapshot, req.quest) or questCompleted(snapshot, req.quest)
+    return questCompleted(snapshot, req.quest)
   end
   local when = req.doneWhen
   if not when then
@@ -360,10 +361,17 @@ local function evaluate(data, snapshot, plan)
         row.phase = DONE
       else
         reached = false
-        row.gated = not gatesMet(req, snapshot, plan)
+        local active = req.kind == "quest" and questAccepted(snapshot, req.quest)
+        -- An accepted quest has met its gates, whatever they say now.
+        row.gated = not active and not gatesMet(req, snapshot, plan)
         local gate = req.gates and req.gates.profession
         row.planned = isPlannedGoal(goal, snapshot, plan) or (gate ~= nil and plannedOnly(snapshot, plan, gate.name))
-        if row.gated then
+        if active then
+          row.phase = ACTIVE
+          row.action = "Active"
+          -- The giver is behind us; Provisioner doesn't know the turn-in NPC.
+          row.waypoint = nil
+        elseif row.gated then
           row.phase = NEEDED
         elseif req.kind == "item" then
           if remaining[req.item] == nil then

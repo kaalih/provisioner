@@ -38,20 +38,22 @@ local function nextRequirements(goal, snapshot, plan)
   local available, later = {}, 0
   for _, req in ipairs(goal.requirements or {}) do
     if not Core.isDone(req, snapshot, plan) then
-      if Core.gatesMet(req, snapshot, plan) then
+      local logQuest, inLog = Core.questFor(req, snapshot)
+      local active = req.kind == "quest" and inLog
+      if active or Core.gatesMet(req, snapshot, plan) then
         local sources = Core.sourcesFor(req, snapshot)
-        local logQuest, inLog = Core.questFor(req, snapshot)
         available[#available + 1] = {
           requirementId = req.id,
           logQuest = logQuest,
           inLog = inLog,
           kind = req.kind,
-          action = Core.actionFor(req, sources),
+          action = active and "Active" or Core.actionFor(req, sources),
+          active = active,
           name = Core.nameFor(req),
           quantity = req.quantity,
           purpose = req.purpose,
           sources = sources,
-          waypoint = Core.waypointFor(sources, snapshot.zone),
+          waypoint = not active and Core.waypointFor(sources, snapshot.zone) or nil,
         }
       else
         later = later + 1

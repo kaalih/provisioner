@@ -39,13 +39,16 @@ A condition a Requirement needs before Provisioner shows it: a minimum level, a 
 _Avoid_: Filter, prerequisite
 
 **Phase**:
-Where a Requirement stands: Needed, Held or Done.
+Where a Requirement stands: Needed, Held, Active or Done.
 
 **Needed**:
 The character does not yet have what the Requirement asks for, so Provisioner says where to get it.
 
 **Held**:
 The character has enough of the item but the Goal it serves is not yet reached, so Provisioner stops asking them to get more.
+
+**Active**:
+A quest pickup the character has accepted and not yet turned in. It stays listed, marked Active, and clicking it opens the quest log on it; it is no longer offered as something to pick up (not in Here, the banner or map markers).
 
 **Done**:
 The Requirement's purpose is fulfilled (quest turned in, recipe learned, rank trained), so nothing more is shown.

@@ -241,7 +241,7 @@ local function requirementText(row)
   if row.kind == "item" and row.quantity then
     name = row.quantity .. " " .. name
   end
-  return YELLOW .. (row.action or "") .. "|r " .. WHITE .. name .. "|r"
+  return (row.active and GREEN or YELLOW) .. (row.action or "") .. "|r " .. WHITE .. name .. "|r"
 end
 
 local function place(widget, x, y)

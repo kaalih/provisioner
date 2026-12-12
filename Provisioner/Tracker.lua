@@ -39,7 +39,9 @@ end
 
 local function rowText(row)
   local first
-  if row.kind ~= "item" then
+  if row.phase == "Active" then
+    first = GREEN .. "Active|r " .. (row.name or "?") .. GREY .. " (in your quest log)|r"
+  elseif row.kind ~= "item" then
     first = YELLOW .. (row.action or "Do") .. "|r " .. (row.name or "?")
   elseif row.phase == "Held" then
     first = GREEN .. "Held|r " .. row.quantity .. " " .. (row.name or "?") .. GREY .. " (have " .. row.have .. ", keep them)|r"

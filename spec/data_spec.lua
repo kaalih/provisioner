@@ -120,7 +120,7 @@ describe("curated Dungeons data", function()
     midway.completedQuests = { [3520] = true, [3527] = true }
     midway.questLog = { [4787] = true }
     local shown = names(midway)
-    assert.is_nil(shown["The Ancient Egg"]) -- accepted, so Done
+    assert.is_true(shown["The Ancient Egg"]) -- accepted, so Active
     assert.is_nil(shown["The God Hakkar"]) -- waits for The Ancient Egg
 
     midway.questLog, midway.completedQuests[4787] = {}, true
