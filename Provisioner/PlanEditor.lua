@@ -220,6 +220,9 @@ end
 -- Where a Requirement can be met: the first Source as "NPC, Zone", plus how
 -- many more there are.
 local function whereText(row)
+  if row.active then
+    return ns.Core.turnInText(row.turnIn)
+  end
   local first = row.sources[1]
   if not first then
     return "No Source for your faction"

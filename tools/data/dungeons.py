@@ -152,6 +152,34 @@ class Dungeons:
                 unique.append(s)
         return unique
 
+    def turn_in(self, q, faction, dungeon):
+        """Where the quest is turned in: the first ender the faction can use,
+        as a Source. An ender inside the dungeon gets a note, not a spot."""
+        for ender in self.db.get("qe", {}).get(str(q)) or []:
+            kind, eid = ender[0], int(ender[1:])
+            if kind == "c":
+                npc = self.db["npc"].get(str(eid))
+                name = npc[0] if npc else "NPC %d" % eid
+                side = NPC_FACTIONS.get(self.db["nfac"].get(str(eid)), "Neutral")
+            else:
+                obj = self.db["obj"].get(str(eid))
+                name = obj[0] if obj else "object %d" % eid
+                side = "Neutral"
+            if side not in (faction, "Neutral"):
+                continue
+            spot = self.spot(ender)
+            if not spot:
+                return {"type": "turnin", "npc": name, "note": "inside %s" % dungeon}
+            zone, x, y = spot
+            src = {"type": "turnin", "zone": zone, "faction": side, "npc": name}
+            if kind == "c":
+                src["npcId"] = eid
+            else:
+                src["objectId"] = eid
+            src["x"], src["y"] = x, y
+            return src
+        return None
+
     # --- Goals -----------------------------------------------------------------
 
     def seeds(self, dungeon, faction):
@@ -228,8 +256,12 @@ class Dungeons:
         pre = self.prerequisites(q, faction)
         if pre:
             gates["questsDone"] = pre
-        return {"id": "dungeons-%s-%s-%d" % (dungeon["slug"], faction.lower(), q), "quest": q,
-                "questName": self.name(q), "purpose": purpose, "gates": gates, "sources": sources}
+        req = {"id": "dungeons-%s-%s-%d" % (dungeon["slug"], faction.lower(), q), "quest": q,
+               "questName": self.name(q), "purpose": purpose, "gates": gates, "sources": sources}
+        turn_in = self.turn_in(q, faction, name)
+        if turn_in:
+            req["turnIn"] = turn_in
+        return req
 
 
 # --- Lua output ---------------------------------------------------------------
@@ -267,8 +299,10 @@ def render_requirement(r):
            "      quest = %d," % r["quest"],
            "      questName = %s," % lua_string(r["questName"]),
            "      purpose = %s," % lua_string(r["purpose"]),
-           "      gates = %s," % lua_gates(r["gates"]),
-           "      sources = {"]
+           "      gates = %s," % lua_gates(r["gates"])]
+    if r.get("turnIn"):
+        out.append("      turnIn = %s," % lua_source(r["turnIn"]))
+    out += ["      sources = {"]
     out += ["        %s," % lua_source(s) for s in r["sources"]]
     out += ["      },", "    },"]
     return out
@@ -291,6 +325,8 @@ def render(goals, db_hash):
         "-- Gates: minLevel is the quest's required level; questsDone is the step",
         "-- before it, so a chain step only shows once the step before it is done.",
         "-- A quest that starts inside the dungeon or from an item has a drop Source.",
+        "-- turnIn is where the quest is handed in (ForeverDB's quest ender), shown",
+        "-- once the quest is Active.",
         "",
         "local _, ns = ...",
         "",

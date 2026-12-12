@@ -55,7 +55,8 @@ local function nextRequirements(goal, snapshot, plan)
           quantity = req.quantity,
           purpose = req.purpose,
           sources = sources,
-          waypoint = not active and Core.waypointFor(sources, snapshot.zone) or nil,
+          waypoint = Core.waypointFor(active and { req.turnIn } or sources, snapshot.zone),
+          turnIn = active and req.turnIn or nil,
         }
       else
         later = later + 1

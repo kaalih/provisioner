@@ -27,8 +27,11 @@
 -- Requirement kinds and their Done rules:
 --   item     { item, itemName, quantity, doneWhen = { questTurnedIn = id } }
 --            Done when doneWhen holds, else Held when the held count covers it.
---   quest    { quest, questName }: Active while the quest is in the quest
---            log, Done once it is completed (turned in).
+--   quest    { quest, questName, turnIn }: Active while the quest is in the
+--            quest log, Done once it is completed (turned in). turnIn is
+--            where it is handed in ({ type = "turnin", npc, zone, x, y } or
+--            { type = "turnin", npc, note }); Active rows show it and point
+--            their waypoint at it.
 --   training { trainingName, doneWhen = { spellKnown = id } or
 --              { skill = name, max = n } (skill line known, with a maximum of
 --              at least n when given) }: Done once known.
@@ -172,7 +175,8 @@ local function sourcesFor(req, snapshot)
 end
 Core.sourcesFor = sourcesFor
 
-local NPC_SOURCE = { vendor = true, trainer = true, questgiver = true }
+-- turnin is where an Active quest is handed in (req.turnIn, never in sources).
+local NPC_SOURCE = { vendor = true, trainer = true, questgiver = true, turnin = true }
 
 -- An NPC Source the player can walk to: vendor, trainer or quest giver.
 -- Drops never count for Here, the banner or waypoints.
@@ -287,6 +291,18 @@ local function chainCounts(goal)
   return counts
 end
 Core.chainCounts = chainCounts
+
+--- Where an Active quest is handed in: "Turn in: NPC, Zone", "Turn in: NPC
+--- (inside X)", or "Turn in: see your quest log" when the data doesn't say.
+function Core.turnInText(turnIn)
+  if not turnIn or not turnIn.npc then
+    return "Turn in: see your quest log"
+  end
+  if turnIn.zone then
+    return "Turn in: " .. turnIn.npc .. ", " .. turnIn.zone
+  end
+  return "Turn in: " .. turnIn.npc .. (turnIn.note and (" (" .. turnIn.note .. ")") or "")
+end
 
 --- " +3 quests" for a row that starts a chain, else "".
 function Core.chainText(row)
@@ -412,8 +428,9 @@ local function evaluate(data, snapshot, plan)
         if active then
           row.phase = ACTIVE
           row.action = "Active"
-          -- The giver is behind us; Provisioner doesn't know the turn-in NPC.
-          row.waypoint = nil
+          -- The giver is behind us: point at where it is turned in instead.
+          row.turnIn = req.turnIn
+          row.waypoint = req.turnIn and isLocated(req.turnIn) and req.turnIn or nil
         elseif row.gated then
           row.phase = NEEDED
         elseif req.kind == "item" then

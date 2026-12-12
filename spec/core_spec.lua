@@ -250,6 +250,18 @@ describe("quest pickup Requirement", function()
     assert.are.same({ pick = "Active" }, phases(gated, snapshot({ questLog = { [QUEST_A] = true } })))
   end)
 
+  it("points an Active row at where the quest is turned in", function()
+    local turnIn = { type = "turnin", zone = "Dun Morogh", npc = "Ragnar", x = 46.8, y = 52.4 }
+    local withTurnIn = onlyGoal("g", { questReq("pick", QUEST_A) })
+    withTurnIn.goals[1].requirements[1].turnIn = turnIn
+    local row = Core.tracker(withTurnIn, snapshot({ questLog = { [QUEST_A] = true } }), {})[1].requirements[1]
+    assert.equal(turnIn, row.turnIn)
+    assert.equal(turnIn, row.waypoint)
+    assert.equal("Turn in: Ragnar, Dun Morogh", Core.turnInText(row.turnIn))
+    assert.equal("Turn in: Ragnar (inside BRD)", Core.turnInText({ npc = "Ragnar", note = "inside BRD" }))
+    assert.equal("Turn in: see your quest log", Core.turnInText(nil))
+  end)
+
   it("is not in Here once accepted", function()
     local here = Core.here(data, snapshot({ questLog = { [QUEST_A] = true } }), {})
     assert.are.same({}, here)
