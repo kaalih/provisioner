@@ -23,6 +23,7 @@ local function objective(row)
   else
     text = (row.action or "Do") .. " " .. (row.name or "?")
   end
+  text = text .. Core.chainText(row)
   if row.planned then
     text = text .. " (planned)"
   end
