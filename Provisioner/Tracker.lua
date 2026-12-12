@@ -48,6 +48,10 @@ local function rowText(row)
   else
     first = YELLOW .. (row.action or "Get") .. "|r " .. row.quantity .. " " .. (row.name or "?") .. GREY .. " (have " .. (row.have or 0) .. ")|r"
   end
+  local chain = ns.Core.chainText(row)
+  if chain ~= "" then
+    first = first .. GREY .. chain .. "|r"
+  end
   if row.planned then
     first = first .. " " .. GREEN .. "(planned)|r"
   end

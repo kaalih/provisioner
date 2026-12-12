@@ -40,6 +40,8 @@ GitHub Release notes.
   open the quest log on that quest. Rows for items a quest needs open the
   quest they are for. A quest not picked up yet sets a waypoint at its giver
   instead, since the quest log only holds quests you have.
+- A quest that starts a chain shows how many quests follow it, such as
+  "+3 quests", in the tracker, the Here widget and the Plan editor.
 - Release packaging: pushing a `v*` tag builds the addon zip and attaches it to
   a GitHub Release.
 

@@ -256,6 +256,47 @@ local function questFor(req, snapshot)
 end
 Core.questFor = questFor
 
+-- How many later quests of a chain follow each quest pickup in a Goal: the
+-- Goal's quest Requirements reachable through questsDone gates, each counted
+-- once. Returns { [questId] = n } with only the quests that have followers.
+local function chainCounts(goal)
+  local next = {}
+  for _, req in ipairs(goal.requirements or {}) do
+    if req.kind == "quest" then
+      for _, before in ipairs((req.gates or {}).questsDone or {}) do
+        next[before] = next[before] or {}
+        table.insert(next[before], req.quest)
+      end
+    end
+  end
+  local counts = {}
+  for before in pairs(next) do
+    local seen, stack, n = { [before] = true }, { before }, 0
+    while #stack > 0 do
+      local quest = table.remove(stack)
+      for _, after in ipairs(next[quest] or {}) do
+        if not seen[after] then
+          seen[after] = true
+          n = n + 1
+          stack[#stack + 1] = after
+        end
+      end
+    end
+    counts[before] = n
+  end
+  return counts
+end
+Core.chainCounts = chainCounts
+
+--- " +3 quests" for a row that starts a chain, else "".
+function Core.chainText(row)
+  local n = row.chainAfter
+  if not n or n == 0 then
+    return ""
+  end
+  return " +" .. n .. (n == 1 and " quest" or " quests")
+end
+
 local TRACKED, SNOOZED, UNTRACKED = "Tracked", "Snoozed", "Untracked"
 Core.TRACKED, Core.SNOOZED, Core.UNTRACKED = TRACKED, SNOOZED, UNTRACKED
 
@@ -339,6 +380,7 @@ local function evaluate(data, snapshot, plan)
   for _, goal in ipairs(trackedGoals(data, snapshot, plan)) do
     local rows = {}
     local reached = true
+    local chain = chainCounts(goal)
     for _, req in ipairs(goal.requirements or {}) do
       local sources = sourcesFor(req, snapshot)
       local row = {
@@ -357,6 +399,7 @@ local function evaluate(data, snapshot, plan)
         waypoint = waypointFor(sources, snapshot.zone),
       }
       row.logQuest, row.inLog = questFor(req, snapshot)
+      row.chainAfter = req.kind == "quest" and chain[req.quest] or nil
       if isDone(req, snapshot, plan) then
         row.phase = DONE
       else

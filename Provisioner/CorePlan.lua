@@ -36,6 +36,7 @@ end
 -- (every gate met) rows and a count of later ones, whatever the Goal status.
 local function nextRequirements(goal, snapshot, plan)
   local available, later = {}, 0
+  local chain = Core.chainCounts(goal)
   for _, req in ipairs(goal.requirements or {}) do
     if not Core.isDone(req, snapshot, plan) then
       local logQuest, inLog = Core.questFor(req, snapshot)
@@ -49,6 +50,7 @@ local function nextRequirements(goal, snapshot, plan)
           kind = req.kind,
           action = active and "Active" or Core.actionFor(req, sources),
           active = active,
+          chainAfter = req.kind == "quest" and chain[req.quest] or nil,
           name = Core.nameFor(req),
           quantity = req.quantity,
           purpose = req.purpose,
@@ -83,7 +85,7 @@ end
 --- professions (Core.professions's answer). Each entry is Core.plan's entry
 --- plus levelMin and levelMax, available (the Requirements not Done whose
 --- gates are met, as { requirementId, kind, action, name, quantity, purpose,
---- sources, waypoint }) and later (how many not Done still wait on a gate).
+--- sources, waypoint, logQuest, inLog, active, chainAfter }) and later (how many not Done still wait on a gate).
 --- Goals keep data order, except Dungeons: sorted by level range then name,
 --- and only the character's faction's.
 function Core.planTabs(data, snapshot, plan)
