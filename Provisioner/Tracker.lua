@@ -71,13 +71,30 @@ end
 local DONE_BUTTON_WIDTH = 40
 local GO_BUTTON_WIDTH = 30
 
--- A row is a frame with the text and a "Done" button that marks the
--- Requirement done by hand, for things Provisioner can't see.
+-- A row is the text and a "Done" button that marks the Requirement done by
+-- hand, for things Provisioner can't see. A row about a quest is clickable:
+-- it opens the quest log on the quest (see QuestLog.lua).
 local function row(index)
   local line = rows[index]
   if not line then
-    line = CreateFrame("Frame", nil, frame.content)
+    line = CreateFrame("Button", nil, frame.content)
     line:SetSize(CONTENT_WIDTH - 12, ROW_HEIGHT)
+    line:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    line:SetScript("OnClick", function(self)
+      if not InCombatLockdown() then
+        ns.QuestLog.click(self.requirement)
+      end
+    end)
+    line:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(self.requirement.name or "?")
+      if self.requirement.purpose then
+        GameTooltip:AddLine(self.requirement.purpose, 1, 1, 1, true)
+      end
+      ns.QuestLog.addTooltip(self.requirement)
+      GameTooltip:Show()
+    end)
+    line:SetScript("OnLeave", GameTooltip_Hide)
     line.text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     line.text:SetJustifyH("LEFT")
     line.text:SetPoint("TOPLEFT")
@@ -199,6 +216,8 @@ function Tracker.render(goals, collapsed, view)
         local line = row(rowIndex)
         line.text:SetText(rowText(requirement))
         line.done.requirementId = requirement.requirementId
+        line.requirement = requirement
+        line:EnableMouse(requirement.logQuest ~= nil)
         if requirement.waypoint then
           line.go.source = requirement.waypoint
           line.go.title = (requirement.name or "") .. " (" .. requirement.goalName .. ")"

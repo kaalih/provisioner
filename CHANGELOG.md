@@ -34,6 +34,10 @@ GitHub Release notes.
 - Minimap button and Settings panel.
 - Here widget: an on-screen list of what to do in the current zone, with a
   pin per row for a waypoint (`/prov widget`).
+- Click a quest row in the tracker, the Here widget or the Plan editor to
+  open the quest log on that quest. Rows for items a quest needs open the
+  quest they are for. A quest not picked up yet sets a waypoint at its giver
+  instead, since the quest log only holds quests you have.
 - Release packaging: pushing a `v*` tag builds the addon zip and attaches it to
   a GitHub Release.
 

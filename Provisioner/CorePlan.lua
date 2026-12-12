@@ -40,8 +40,11 @@ local function nextRequirements(goal, snapshot, plan)
     if not Core.isDone(req, snapshot, plan) then
       if Core.gatesMet(req, snapshot, plan) then
         local sources = Core.sourcesFor(req, snapshot)
+        local logQuest, inLog = Core.questFor(req, snapshot)
         available[#available + 1] = {
           requirementId = req.id,
+          logQuest = logQuest,
+          inLog = inLog,
           kind = req.kind,
           action = Core.actionFor(req, sources),
           name = Core.nameFor(req),

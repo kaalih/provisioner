@@ -34,8 +34,9 @@ end
 --- count is the number of Requirements in Here and lines is, in Plan order,
 --- { type = "goal", goalId, text, count, collapsed } for each Goal followed
 --- (unless collapsed) by { type = "objective", goalId, requirementId, text,
---- detail, pin } for each of its Here Requirements. pin is the located Source
---- for a waypoint (the one in this zone first), or nil.
+--- detail, pin, logQuest, inLog, name, kind, sources } for each of its Here Requirements.
+--- pin is the located Source for a waypoint (the one in this zone first), or
+--- nil; logQuest and inLog are Core.questFor's answer.
 function Core.hereWidget(data, snapshot, plan, collapsed, zone)
   zone = zone or snapshot.zone
   collapsed = collapsed or {}
@@ -60,6 +61,11 @@ function Core.hereWidget(data, snapshot, plan, collapsed, zone)
           text = objective(row),
           detail = source and source.npc or nil,
           pin = row.waypoint,
+          logQuest = row.logQuest,
+          inLog = row.inLog,
+          name = row.name,
+          kind = row.kind,
+          sources = row.sources,
         }
       end
     end

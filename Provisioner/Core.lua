@@ -238,6 +238,23 @@ local function nameFor(req)
 end
 Core.nameFor = nameFor
 
+-- The quest a Requirement is about: the quest to pick up, or the quest an
+-- item is turned in for. Returns the quest id (or nil) and whether that quest
+-- is in the character's quest log now.
+local function questFor(req, snapshot)
+  local questId
+  if req.kind == "quest" then
+    questId = req.quest
+  elseif req.kind == "item" and req.doneWhen and req.doneWhen.questTurnedIn then
+    questId = req.doneWhen.questTurnedIn
+  end
+  if not questId then
+    return nil, false
+  end
+  return questId, questAccepted(snapshot, questId)
+end
+Core.questFor = questFor
+
 local TRACKED, SNOOZED, UNTRACKED = "Tracked", "Snoozed", "Untracked"
 Core.TRACKED, Core.SNOOZED, Core.UNTRACKED = TRACKED, SNOOZED, UNTRACKED
 
@@ -338,6 +355,7 @@ local function evaluate(data, snapshot, plan)
         sources = sources,
         waypoint = waypointFor(sources, snapshot.zone),
       }
+      row.logQuest, row.inLog = questFor(req, snapshot)
       if isDone(req, snapshot, plan) then
         row.phase = DONE
       else
